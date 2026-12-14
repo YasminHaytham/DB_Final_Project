@@ -23,23 +23,23 @@ Create a customer account.
 
 Request:
 
-\`\`\`json
+```json
 {
   "name": "Mona Hassan",
   "email": "mona@example.com",
   "password": "example-password"
 }
-\`\`\`
+```
 
 Response `201 Created`:
 
-\`\`\`json
+```json
 {
   "id": 42,
   "name": "Mona Hassan",
   "email": "mona@example.com"
 }
-\`\`\`
+```
 
 Errors: `409 Conflict` if the email is already registered; `422 Unprocessable Entity` if input is invalid.
 
@@ -49,21 +49,21 @@ Authenticate a customer.
 
 Request:
 
-\`\`\`json
+```json
 {
   "email": "mona@example.com",
   "password": "example-password"
 }
-\`\`\`
+```
 
 Response `200 OK`:
 
-\`\`\`json
+```json
 {
   "access_token": "<token>",
   "token_type": "bearer"
 }
-\`\`\`
+```
 
 Errors: `401 Unauthorized` for incorrect credentials.
 
@@ -75,11 +75,11 @@ Requires authentication.
 
 Response `200 OK`:
 
-\`\`\`json
+```json
 {
   "message": "Logged out"
 }
-\`\`\`
+```
 
 > Implementation note: server-side token invalidation needs a session or token-revocation mechanism. Agree with Back End B on whether the database will include a sessions table.
 
@@ -91,13 +91,13 @@ Get the signed-in customer's profile.
 
 Response `200 OK`:
 
-\`\`\`json
+```json
 {
   "id": 42,
   "name": "Mona Hassan",
   "email": "mona@example.com"
 }
-\`\`\`
+```
 
 ### `PATCH /profile`
 
@@ -105,12 +105,12 @@ Update the signed-in customer's editable profile fields.
 
 Request:
 
-\`\`\`json
+```json
 {
   "name": "Mona A. Hassan",
   "email": "mona.a@example.com"
 }
-\`\`\`
+```
 
 Only supplied fields are changed.
 
@@ -124,12 +124,12 @@ Change the signed-in customer's password.
 
 Request:
 
-\`\`\`json
+```json
 {
   "current_password": "old-password",
   "new_password": "new-password"
 }
-\`\`\`
+```
 
 Response `204 No Content`.
 
@@ -151,13 +151,13 @@ Query parameters are optional:
 
 Example:
 
-\`\`\`http
+```http
 GET /books/search?title=database&category=technology
-\`\`\`
+```
 
 Response `200 OK`:
 
-\`\`\`json
+```json
 {
   "items": [
     {
@@ -174,7 +174,7 @@ Response `200 OK`:
   ],
   "count": 1
 }
-\`\`\`
+```
 
 An empty search returns `{"items": [], "count": 0}`.
 
@@ -186,7 +186,7 @@ View the signed-in customer's cart. Prices and totals are calculated by the serv
 
 Response `200 OK`:
 
-\`\`\`json
+```json
 {
   "items": [
     {
@@ -199,7 +199,7 @@ Response `200 OK`:
   ],
   "total": 49.98
 }
-\`\`\`
+```
 
 ### `POST /cart/items`
 
@@ -207,12 +207,12 @@ Add a book to the cart or increase its existing quantity.
 
 Request:
 
-\`\`\`json
+```json
 {
   "book_id": 12,
   "quantity": 2
 }
-\`\`\`
+```
 
 Response `200 OK`: the updated cart, in the same shape as `GET /cart`.
 
@@ -234,18 +234,18 @@ Validate checkout details, create a sale and sale items, deduct stock, then clea
 
 Request:
 
-\`\`\`json
+```json
 {
   "card_number": "4111111111111111",
   "expiry_month": 12,
   "expiry_year": 2028,
   "cvv": "123"
 }
-\`\`\`
+```
 
 Response `201 Created`:
 
-\`\`\`json
+```json
 {
   "order_id": 105,
   "created_at": "2026-12-14T12:30:00Z",
@@ -260,7 +260,7 @@ Response `201 Created`:
   ],
   "total": 49.98
 }
-\`\`\`
+```
 
 Errors:
 
@@ -279,7 +279,7 @@ List the signed-in customer's previous orders, newest first.
 
 Response `200 OK`:
 
-\`\`\`json
+```json
 {
   "items": [
     {
@@ -299,7 +299,7 @@ Response `200 OK`:
   ],
   "count": 1
 }
-\`\`\`
+```
 
 A customer can only see their own orders.
 
