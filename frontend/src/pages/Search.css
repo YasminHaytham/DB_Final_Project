@@ -1,0 +1,564 @@
+:root {
+  font-family: Geist, system-ui, sans-serif;
+  color: #211f1b;
+  background: #f7f4ed;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: #f7f4ed;
+  margin: 0;
+  min-width: 320px;
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
+
+.heading-1 { font-size: 60px; font-weight: 600; line-height: 60px; }
+.heading-4 { font-size: 30px; font-weight: 600; line-height: 36px; }
+.heading-5 { font-size: 24px; font-weight: 600; line-height: 32px; }
+.title-1 { font-size: 20px; font-weight: 500; line-height: 28px; }
+.title-3 { font-size: 16px; font-weight: 500; line-height: 24px; }
+.title-4 { font-size: 14px; font-weight: 500; line-height: 20px; }
+.body-3 { font-size: 16px; font-weight: 400; line-height: 24px; }
+.body-6 { font-size: 14px; font-weight: 400; line-height: 20px; }
+.button-sm { font-size: 14px; font-weight: 600; line-height: 20px; }
+.caption-3 { font-size: 12px; font-weight: 600; line-height: 16px; }
+.caption-5 { font-size: 12px; font-weight: 400; line-height: 16px; }
+
+.oldleaf-page {
+  background: #f7f4ed;
+  color: #211f1b;
+  min-height: 100vh;
+  padding: 16px 24px 64px;
+}
+
+.oldleaf-home-scene {
+  background: #f0eadf;
+  margin: -16px -24px 0;
+  padding: 16px 24px 0;
+}
+
+.oldleaf-header {
+  animation: oldleaf-nav-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 700ms both;
+  align-items: center;
+  background: rgba(255, 253, 248, 0.96);
+  border: 1px solid #e6dfd3;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  margin: 0 auto 24px;
+  max-width: 1120px;
+  padding: 8px 16px;
+  position: relative;
+  z-index: 5;
+}
+
+.oldleaf-brand {
+  align-items: center;
+  color: #264b38;
+  display: inline-flex;
+  font-weight: 500;
+  gap: 8px;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+}
+
+.oldleaf-logo {
+  fill: #315b45;
+  height: 30px;
+  stroke: none;
+  width: 30px;
+}
+
+.oldleaf-nav-actions { align-items: center; display: flex; gap: 8px; }
+
+.oldleaf-cart-button,
+.oldleaf-account-button {
+  align-items: center;
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #264b38;
+  display: inline-flex;
+  justify-content: center;
+  min-height: 40px;
+  min-width: 42px;
+  padding: 8px;
+  position: relative;
+  transition: background-color 250ms cubic-bezier(0.22, 1, 0.36, 1), transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.oldleaf-cart-button:hover,
+.oldleaf-account-button:hover { background: #f1ece1; }
+.oldleaf-cart-button:active,
+.oldleaf-account-button:active { transform: translateY(1px); }
+
+.oldleaf-cart-icon {
+  fill: none;
+  height: 21px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+  width: 21px;
+}
+
+.oldleaf-cart-count {
+  align-items: center;
+  background: #9c503b;
+  border: 1px solid #fffdf8;
+  border-radius: 999px;
+  color: #fffdf8;
+  display: flex;
+  height: 19px;
+  justify-content: center;
+  min-width: 19px;
+  padding: 0 4px;
+  position: absolute;
+  right: -3px;
+  top: -1px;
+}
+
+.oldleaf-account { position: relative; }
+.oldleaf-account-button svg { font-size: 20px; }
+
+.oldleaf-account-menu {
+  background: #fffdf8;
+  border: 1px solid #e6dfd3;
+  border-radius: 12px;
+  box-shadow: 0 12px 30px rgba(33, 31, 27, 0.12);
+  display: grid;
+  min-width: 144px;
+  padding: 4px;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+}
+
+.oldleaf-account-menu a,
+.oldleaf-account-menu button {
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: #211f1b;
+  padding: 8px 12px;
+  text-align: left;
+  text-decoration: none;
+}
+
+.oldleaf-account-menu a:hover,
+.oldleaf-account-menu button:hover { background: #f1ece1; }
+
+.oldleaf-content { margin: 0 auto; max-width: 1120px; }
+
+.oldleaf-catalog { padding-top: 48px; }
+
+.oldleaf-catalog-heading {
+  align-items: end;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.oldleaf-catalog-heading h2 {
+  color: #264b38;
+  letter-spacing: -0.04em;
+  margin: 0 0 4px;
+  text-wrap: balance;
+}
+
+.oldleaf-catalog-heading p {
+  color: #716c62;
+  margin: 0;
+}
+
+.oldleaf-search {
+  align-items: center;
+  background: #fffdf8;
+  border: 1px solid #e6dfd3;
+  border-radius: 12px;
+  display: flex;
+  gap: 12px;
+  margin-bottom: 12px;
+  min-height: 48px;
+  padding: 0 12px;
+}
+
+.oldleaf-search svg {
+  fill: none;
+  flex: 0 0 auto;
+  height: 19px;
+  stroke: #716c62;
+  stroke-linecap: round;
+  stroke-width: 1.7;
+  width: 19px;
+}
+
+.oldleaf-search input {
+  background: transparent;
+  border: 0;
+  color: #211f1b;
+  min-width: 0;
+  outline: 0;
+  width: 100%;
+}
+
+.oldleaf-search input::placeholder { color: #716c62; }
+
+.oldleaf-category-row {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 24px;
+  overflow-x: auto;
+  padding: 2px 0 4px;
+  scrollbar-width: thin;
+}
+
+.oldleaf-category {
+  background: #fffdf8;
+  border: 1px solid #e6dfd3;
+  border-radius: 999px;
+  color: #514d45;
+  flex: 0 0 auto;
+  min-height: 36px;
+  padding: 8px 12px;
+  transition: background-color 250ms cubic-bezier(0.22, 1, 0.36, 1), color 250ms cubic-bezier(0.22, 1, 0.36, 1), border-color 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.oldleaf-category:hover { border-color: #315b45; color: #264b38; }
+.oldleaf-category.active { background: #315b45; border-color: #315b45; color: #fffdf8; }
+
+.oldleaf-book-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.oldleaf-book { min-width: 0; }
+
+.oldleaf-book-cover {
+  aspect-ratio: 2 / 3;
+  background: var(--book-cover);
+  border: 1px solid rgba(33, 31, 27, 0.14);
+  border-radius: 12px;
+  isolation: isolate;
+  overflow: hidden;
+  position: relative;
+}
+.oldleaf-cover-open { display: block; inset: 0; position: absolute; z-index: 0; }
+
+.oldleaf-cover-art { background: var(--book-cover); container-type: inline-size; height: 100%; inset: 0; overflow: hidden; position: absolute; }
+.oldleaf-cover-frame { border: 1px solid var(--book-accent); inset: 7%; opacity: 0.75; position: absolute; }
+.oldleaf-cover-art::before { content: ""; position: absolute; }
+.oldleaf-cover-art-grid::before {
+  background-image: repeating-linear-gradient(90deg, var(--book-accent) 0 1px, transparent 1px 25%), repeating-linear-gradient(0deg, var(--book-accent) 0 1px, transparent 1px 25%);
+  inset: 20%;
+  opacity: 0.55;
+}
+.oldleaf-cover-art-circle::before {
+  aspect-ratio: 1;
+  background: radial-gradient(circle, var(--book-cover) 0 24%, var(--book-accent) 25% 58%, transparent 59%);
+  left: 27%;
+  opacity: 0.9;
+  top: 24%;
+  width: 46%;
+}
+.oldleaf-cover-art-diamond::before {
+  background: var(--book-accent);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+  height: 60%;
+  left: 27%;
+  opacity: 0.9;
+  top: 20%;
+  width: 46%;
+}
+.oldleaf-cover-art-line::before {
+  background: repeating-linear-gradient(to bottom, var(--book-accent) 0 4px, transparent 4px 40px);
+  height: 55%;
+  left: 18%;
+  opacity: 0.88;
+  top: 23%;
+  width: 65%;
+}
+
+.oldleaf-cover-leaf {
+  display: none;
+  fill: var(--book-accent);
+  height: 46%;
+  left: 27%;
+  opacity: 0.86;
+  position: absolute;
+  stroke: none;
+  top: 24%;
+  transform: rotate(-10deg);
+  width: 46%;
+}
+.oldleaf-cover-art-leaf .oldleaf-cover-leaf { display: block; }
+
+.oldleaf-book-reveal {
+  align-items: end;
+  background: rgba(33, 31, 27, 0.68);
+  bottom: 0;
+  color: #fffdf8;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  left: 0;
+  min-height: 110px;
+  opacity: 0;
+  padding: 12px;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  transform: translateY(100%);
+  transition: opacity 300ms cubic-bezier(0.22, 1, 0.36, 1), transform 500ms cubic-bezier(0.22, 1, 0.36, 1), visibility 300ms;
+  visibility: hidden;
+}
+
+.oldleaf-book:hover .oldleaf-book-reveal,
+.oldleaf-book:focus-within .oldleaf-book-reveal {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+.oldleaf-book-copy { min-width: 0; }
+.oldleaf-book-copy h3 { font-size: 18px; line-height: 23px; margin: 0 0 4px; text-wrap: pretty; }
+.oldleaf-book-copy p { color: #e8e0d3; margin: 0 0 8px; }
+.oldleaf-book-price { color: #fffdf8; display: inline-block; }
+
+.oldleaf-add-button {
+  align-items: center;
+  background: #315b45;
+  border: 0;
+  border-radius: 999px;
+  color: #fffdf8;
+  display: inline-flex;
+  flex: 0 0 auto;
+  height: 36px;
+  justify-content: center;
+  pointer-events: auto;
+  transition: background-color 250ms cubic-bezier(0.22, 1, 0.36, 1), transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+  width: 36px;
+}
+
+.oldleaf-add-button:hover { background: #264b38; }
+.oldleaf-add-button:active { transform: scale(0.96); }
+.oldleaf-add-button svg { font-size: 20px; }
+
+.oldleaf-empty-state {
+  background: #fffdf8;
+  border: 1px solid #e6dfd3;
+  border-radius: 12px;
+  color: #716c62;
+  margin: 0;
+  padding: 24px;
+}
+
+.oldleaf-sr-only {
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.oldleaf-page :focus-visible { outline: 3px solid #8ba58e; outline-offset: 3px; }
+
+@media (max-width: 760px) {
+  .oldleaf-page { padding: 12px 12px 48px; }
+  .oldleaf-home-scene { margin: -12px -12px 0; padding: 12px 12px 0; }
+  .oldleaf-book-grid { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .oldleaf-book-reveal { min-height: 100px; opacity: 1; padding: 8px; transform: none; visibility: visible; }
+  .oldleaf-book-copy h3 { font-size: 16px; font-weight: 500; line-height: 20px; }
+  .oldleaf-add-button { height: 32px; width: 32px; }
+  .oldleaf-catalog { padding-top: 32px; }
+  .oldleaf-catalog-heading h2 { font-size: 24px; line-height: 32px; }
+}
+
+@media (max-width: 360px) {
+  .oldleaf-page { padding-left: 8px; padding-right: 8px; }
+  .oldleaf-book-grid { gap: 8px; }
+  .oldleaf-book-reveal { gap: 4px; padding: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+}
+
+/* Folio-inspired dark storefront treatment */
+:root,
+body { background: #000; color: #f5f3ef; font-family: Inter, Arial, sans-serif; }
+.oldleaf-page { background: #000; color: #f5f3ef; }
+.oldleaf-home-scene { background: #000; }
+.oldleaf-header {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+}
+.oldleaf-brand { color: #f5f3ef; gap: 10px; }
+.oldleaf-brand-copy { display: grid; gap: 1px; }
+.oldleaf-brand-copy .title-1 {
+  color: #f5f3ef;
+  font-family: "Libre Caslon Display", Georgia, serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 24px;
+}
+.oldleaf-brand-copy small {
+  color: rgba(245, 243, 239, 0.6);
+  font-size: 9px;
+  letter-spacing: 0.04em;
+}
+.oldleaf-logo { fill: #b8a58a; }
+.oldleaf-cart-button,
+.oldleaf-account-button { color: #f5f3ef; }
+.oldleaf-cart-button:hover,
+.oldleaf-account-button:hover { background: rgba(255, 255, 255, 0.1); }
+.oldleaf-cart-count { background: #f5f3ef; border-color: #000; color: #000; }
+.oldleaf-account-menu { background: #111; border-color: #333; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65); }
+.oldleaf-account-menu a,
+.oldleaf-account-menu button { color: #f5f3ef; }
+.oldleaf-account-menu a:hover,
+.oldleaf-account-menu button:hover { background: #222; }
+.oldleaf-catalog-heading h2 { color: #f5f3ef; font-family: "Libre Caslon Display", Georgia, serif; font-size: 38px; font-weight: 400; letter-spacing: -0.015em; }
+.oldleaf-catalog-heading p { color: #969696; }
+.oldleaf-catalog { padding-top: clamp(64px, 8vw, 120px); }
+.oldleaf-catalog-heading { margin-bottom: 24px; }
+.oldleaf-catalog-heading h2 { font-size: clamp(38px, 5vw, 64px); line-height: 1; margin: 0; }
+.oldleaf-catalog-overline {
+  color: #a99170;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  margin: 0 0 12px;
+  text-transform: uppercase;
+}
+.oldleaf-search { background: #111; border-color: #303030; }
+.oldleaf-search svg { stroke: #aaa; }
+.oldleaf-search input { color: #f5f3ef; }
+.oldleaf-search input::placeholder { color: #858585; }
+.oldleaf-category { background: #111; border-color: #333; color: #ccc; }
+.oldleaf-category:hover { border-color: #aaa; color: #fff; }
+.oldleaf-category.active { background: #f5f3ef; border-color: #f5f3ef; color: #090909; }
+.oldleaf-book-reveal { background: rgba(0, 0, 0, 0.58); }
+.oldleaf-add-button { background: #f5f3ef; color: #090909; }
+.oldleaf-add-button:hover { background: #d7d2c9; }
+.oldleaf-empty-state { background: #111; border-color: #303030; color: #aaa; }
+.oldleaf-page :focus-visible { outline-color: #b8a58a; }
+.oldleaf-featured-layout {
+  align-items: center;
+  display: grid;
+  gap: clamp(28px, 7vw, 100px);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  min-height: 590px;
+}
+.oldleaf-featured-copy { max-width: 460px; padding: 20px 0; }
+.oldleaf-featured-kicker {
+  color: #a99170;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.19em;
+  margin: 0 0 26px;
+  text-transform: uppercase;
+}
+.oldleaf-featured-category {
+  color: #aaa;
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  margin: 0 0 12px;
+  text-transform: uppercase;
+}
+.oldleaf-featured-copy h3 {
+  color: #f5f3ef;
+  font-family: "Libre Caslon Display", Georgia, serif;
+  font-size: clamp(48px, 5.5vw, 76px);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+  margin: 0 0 14px;
+  text-wrap: balance;
+}
+.oldleaf-featured-author { color: #aaa; font-size: 14px; margin: 0 0 24px; }
+.oldleaf-featured-description { color: #c4c4c4; font-size: 15px; line-height: 1.75; margin: 0; max-width: 390px; }
+.oldleaf-featured-purchase { align-items: center; display: flex; flex-wrap: wrap; gap: 18px; margin-top: 30px; }
+.oldleaf-featured-price { color: #f5f3ef; font-size: 22px; }
+.oldleaf-featured-add {
+  align-items: center;
+  background: #f5f3ef;
+  border: 0;
+  border-radius: 4px;
+  color: #090909;
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 500;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
+  transition: background 180ms ease, transform 180ms ease;
+}
+.oldleaf-featured-add:hover { background: #dedbd4; transform: translateY(-1px); }
+.oldleaf-featured-add svg { font-size: 18px; }
+.oldleaf-featured-controls { align-items: center; display: flex; gap: 10px; margin-top: 44px; }
+.oldleaf-featured-controls > span { align-items: center; color: #aaa; display: inline-flex; font-size: 11px; gap: 10px; margin-right: 12px; }
+.oldleaf-featured-controls i { background: #555; height: 1px; width: 28px; }
+.oldleaf-featured-controls button {
+  align-items: center;
+  background: transparent;
+  border: 1px solid #3d3d3d;
+  border-radius: 50%;
+  color: #f5f3ef;
+  display: inline-flex;
+  font-size: 20px;
+  height: 42px;
+  justify-content: center;
+  line-height: 1;
+  transition: background 180ms ease, border-color 180ms ease;
+  width: 42px;
+}
+.oldleaf-featured-controls button:hover:not(:disabled) { background: #222; border-color: #999; }
+.oldleaf-featured-controls button:disabled { color: #666; cursor: default; }
+.oldleaf-stack {
+  height: min(58vw, 580px);
+  min-height: 420px;
+  overflow: visible;
+  position: relative;
+}
+.oldleaf-stack-book {
+  aspect-ratio: 2 / 3;
+  background: #161616;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 4px;
+  box-shadow: 0 25px 55px rgba(0, 0, 0, 0.55);
+  display: block;
+  left: 42%;
+  overflow: hidden;
+  position: absolute;
+  top: 50%;
+  transition: transform 1150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 600ms ease;
+  will-change: transform;
+  width: min(340px, 70%);
+}
+.oldleaf-stack-book:hover { box-shadow: 0 32px 65px rgba(0, 0, 0, 0.7); }
+@media (max-width: 760px) {
+  .oldleaf-featured-layout { gap: 10px; grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .oldleaf-featured-copy { max-width: none; padding: 34px 0 0; }
+  .oldleaf-featured-kicker { margin-bottom: 20px; }
+  .oldleaf-featured-copy h3 { font-size: clamp(44px, 12vw, 64px); }
+  .oldleaf-featured-controls { margin-top: 28px; }
+  .oldleaf-stack { height: 440px; min-height: 0; }
+  .oldleaf-stack-book { left: 34%; width: min(260px, 64%); }
+}
+@keyframes oldleaf-nav-in {
+  from { opacity: 0; transform: translateY(-1.2vh); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oldleaf-header { animation: none; }
+}

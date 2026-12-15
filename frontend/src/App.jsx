@@ -10,6 +10,7 @@ import Search from "./pages/Search.jsx";
 import Cart from "./pages/Cart.jsx";
 import Checkout from "./pages/Checkout.jsx";
 import Reports from "./pages/Reports.jsx";
+import BookDetails from "./pages/BookDetails.jsx";
 
 const pages = [
   ["/", Search], ["/login", Login], ["/signup", Signup], ["/profile", Profile],
@@ -19,5 +20,5 @@ const pages = [
 ];
 
 export default function App() {
-  return <BrowserRouter><Routes>{pages.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}</Routes></BrowserRouter>;
+  return <BrowserRouter><Routes>{pages.map(([path, Page]) => <Route key={path} path={path} element={<Page />} />)}<Route path="/books/:bookId" element={<BookDetails />} /></Routes></BrowserRouter>;
 }
