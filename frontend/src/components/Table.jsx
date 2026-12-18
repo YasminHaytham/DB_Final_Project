@@ -16,7 +16,7 @@ export default function Table({ columns, rows }) {
         {rows.map((row, index) => (
           <tr key={index}>
             {columns.map((col) => (
-              <td key={col.key} style={{ padding: "8px" }}>{row[col.key]}</td>
+              <td key={col.key} style={{ padding: "8px" }}>{col.render ? col.render(row) : row[col.key]}</td>
             ))}
           </tr>
         ))}

@@ -19,8 +19,10 @@ export async function api(path, options = {}) { //one function that every screen
   const data = await response.json().catch(() => null);
 
   if (!response.ok) {
-    if (response.status === 401) {
+    if (response.status === 401 && token) {
       localStorage.removeItem("auth_token");
+      localStorage.removeItem("auth_user");
+      window.location.href = "/login";
     }
     let message = "Request failed: " + response.status;
     if (data && typeof data.detail === "string") {

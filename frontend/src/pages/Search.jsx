@@ -35,7 +35,7 @@ function BookStack({ books, activeIndex }) {
   );
 }
 
-export <p className="oldleaf-featured-description">{currentBook.description}</p>default function Search() {
+export default function Search() {currentBook.description}</p>default function Search() {
   const navigate = useNavigate();
   const auth = useAuth();
   const [cartCount, setCartCount] = useState(() => Number(localStorage.getItem("cart_count") || 0));

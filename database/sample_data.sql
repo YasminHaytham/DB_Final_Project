@@ -281,3 +281,6 @@ INSERT INTO Book_Order (order_id, ISBN, quantity, unit_price) VALUES
 (20, '9781000000011', 1, 380.00),
 (20, '9781000000028', 1, 320.00),
 (20, '9781000000035', 2, 250.00);
+
+UPDATE `user` SET password_hashed = '$2b$10$fT6Xz4FgFNI.tbU7PdLu6uj2KeIa8h55GC9OBFPM33wN2wds9KJNe' WHERE `role` = 'Admin';
+UPDATE `user` SET password_hashed = '$2b$10$X1i7dZY4SoII0qkd4mW17e9js5amn2imq.ju3F8kgdQuZ6aqRh81G' WHERE `role` = 'Customer';

@@ -18,7 +18,9 @@ export default function Checkout() {
     setError("");
 
     try {
-      const data = await api("/checkout", { method: "POST", body: card });
+      const [y, m] = card.expiry_date.split("-");
+      const lastDay = String(new Date(y, m, 0).getDate()).padStart(2, "0");
+      const data = await api("/checkout", { method: "POST", body: { ...card, expiry_date: y + "-" + m + "-" + lastDay } });
       localStorage.setItem("cart_count", "0");
       setOrderId(data.order_id);
     } catch (err) {
@@ -39,7 +41,7 @@ export default function Checkout() {
     <Page title="Checkout">
       <form onSubmit={handleSubmit}>
         <FormField label="Credit card number" name="card_number" value={card.card_number} onChange={handleChange} required />
-        <FormField label="Expiry date" name="expiry_date" type="date" value={card.expiry_date} onChange={handleChange} required />
+       <FormField label="Expiry (month)" name="expiry_date" type="month" value={card.expiry_date} onChange={handleChange} required />
 
         {error && <p style={{ color: "red" }}>{error}</p>}
 
