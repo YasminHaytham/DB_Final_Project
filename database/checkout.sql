@@ -50,7 +50,7 @@ CREATE Procedure checkout(IN checkout_user_id INT,IN checkout_card_number VARCHA
 
         -- Create book orders
         INSERT INTO book_order (order_id, ISBN, quantity, unit_price)
-        SELECT order_id,ISBN,quantity,unit_price FROM
+        SELECT customer_order_id,ISBN,quantity,unit_price FROM
         cart c join book b on c.ISBN=b.ISBN
         where c.user_id=checkout_user_id;
 
