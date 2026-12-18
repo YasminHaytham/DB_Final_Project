@@ -69,9 +69,9 @@ class BookResponse(APIModel):
     category: str
     authors: list[str]
     publisher: str
-    publication_year: int
-    unit_price: Decimal
-    quantity_available: int
+    publication_year: int = Field(ge=0)
+    unit_price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+    quantity_available: int = Field(ge=0)
     available: bool
 
 
@@ -109,7 +109,7 @@ class CheckoutRequest(APIModel):
 
 
 class OrderItemResponse(APIModel):
-    book_id: int
+    isbn: str
     title: str
     quantity: int = Field(gt=0)
     unit_price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
