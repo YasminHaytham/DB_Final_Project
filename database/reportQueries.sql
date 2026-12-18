@@ -28,13 +28,13 @@ ORDER BY total_purchase DESC
 LIMIT 5;
 
 -- 6C Third query
-set @category = 'Art'
+set @category = 'Art';
 SELECT
     book.ISBN,
-    book.title
-    SUM(Book_Order.quantity) AS copies_sold
+    book.title,
+    SUM(book_order.quantity) AS copies_sold 
 FROM book_order
-JOIN book AS book.ISBN == book_order.ISBN
+JOIN book AS book.ISBN = book_order.ISBN
 WHERE book.category = @category
 GROUP BY book.ISBN , book.title
 ORDER BY copies_sold DESC
