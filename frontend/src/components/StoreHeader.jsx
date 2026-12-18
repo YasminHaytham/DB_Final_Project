@@ -49,10 +49,10 @@ export default function StoreHeader({ cartCount = 0 }) {
   };
   return (
     <header className="oldleaf-header">
-      <Link className="oldleaf-brand" to="/" aria-label="Old Leaf home">
+      <Link className="oldleaf-brand" to="/" aria-label="Fantacy Bookshop home">
         <LeafMark className="oldleaf-logo" />
         <span className="oldleaf-brand-copy">
-          <span className="title-1">Old Leaf</span>
+         <span className="title-1">Fantacy</span>
           <small>independent bookshop</small>
         </span>
       </Link>

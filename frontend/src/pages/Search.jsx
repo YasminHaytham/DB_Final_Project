@@ -35,7 +35,7 @@ function BookStack({ books, activeIndex }) {
   );
 }
 
-export default function Search() {currentBook.description}</p>default function Search() {
+export default function Search() {
   const navigate = useNavigate();
   const auth = useAuth();
   const [cartCount, setCartCount] = useState(() => Number(localStorage.getItem("cart_count") || 0));
@@ -111,7 +111,7 @@ export default function Search() {currentBook.description}</p>default function S
         <section className="oldleaf-catalog" aria-labelledby="oldleaf-catalog-title">
           <div className="oldleaf-catalog-heading">
             <div>
-              <p className="oldleaf-catalog-overline">The Old Leaf bookshop</p>
+              <p className="oldleaf-catalog-overline">The Fantancy bookshop</p>
               <h2 id="oldleaf-catalog-title" className="heading-4">Browse the shelves</h2>
             </div>
           </div>

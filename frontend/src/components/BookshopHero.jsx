@@ -271,7 +271,7 @@ export default function BookshopHero({
 
   return (
     <section className="oldleaf-hero" aria-labelledby="oldleaf-hero-title">
-      <h1 id="oldleaf-hero-title" className="oldleaf-hero-title">Old Leaf</h1>
+      <h1 id="oldleaf-hero-title" className="oldleaf-hero-title">Fantacy</h1>
       <p className="oldleaf-hero-copy">Independent bookshop</p>
       <nav className="oldleaf-hero-categories" aria-label="Browse book categories">
         {categoriesList.map((category) => (
