@@ -41,6 +41,7 @@ ORDER BY copies_sold DESC
 LIMIT 3;
 
 --6d 4th query
+SET @isbn = '9780132350884';
 SELECT book.ISBN, book.title, COUNT(publisher_order.order_id) AS times_ordered
 FROM book 
 LEFT JOIN publisher_order  ON publisher_order.ISBN = book.ISBN
@@ -48,11 +49,11 @@ WHERE book.ISBN = @isbn
 GROUP BY book.ISBN, book.title;
 
 --6e 5th query
-SELECT
-    publisher_order.order_id,
-    publisher.ISBN,
-    publisher_order.quantity,
-    publisher_order.order_date
+SELECT 
+    order_id, 
+    ISBN, 
+    quantity, 
+    order_date         -- the 4 columns the PDF asks for
 FROM publisher_order
-WHERE publisher_order.`status` = 'Pending'
+WHERE `status` = 'Pending'                          -- not confirmed yet
 ORDER BY order_date;
