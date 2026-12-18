@@ -104,3 +104,7 @@ CREATE TABLE cart(
     Constraint cart_user
     Foreign Key (user_id) REFERENCES `user`(user_id) ON DELETE CASCADE
 );
+
+CREATE INDEX indx_order_date ON customer_order(order_date);
+CREATE INDEX indx_category ON book(category);
+CREATE INDEX indx_book_title ON book(title);
