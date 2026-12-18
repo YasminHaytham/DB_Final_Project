@@ -1,3 +1,4 @@
+-- Active: 1797581647139@@127.0.0.1@3306@bookstore
 -- Bookstore schema
 DROP DATABASE IF EXISTS bookstore;   -- development only: deletes all data on every run
 CREATE DATABASE bookstore;
@@ -74,7 +75,7 @@ CREATE TABLE publisher_order(
 CREATE TABLE customer_order(
     order_id INT AUTO_INCREMENT PRIMARY KEY,
     order_date DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    card_number CHAR(4) NOT NULL CHECK(card_number REGEXP '^[0-9]{4}$'),
+    card_number VARCHAR(4) NOT NULL CHECK(card_number REGEXP '^[0-9]{4}$'),
     card_expiry_date DATE NOT NULL,
     user_id INT NOT NULL,
     Constraint customer_order_user
