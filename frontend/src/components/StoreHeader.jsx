@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { IoPerson } from "react-icons/io5";
 import LeafMark from "./LeafMark.jsx";
+import { useAuth } from "../AuthContext.jsx";
+import { api } from "../api.js";
 
 function CartMark() {
   return (
@@ -17,7 +19,7 @@ export default function StoreHeader({ cartCount = 0 }) {
   const navigate = useNavigate();
   const accountRef = useRef(null);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [signedIn, setSignedIn] = useState(() => Boolean(localStorage.getItem("auth_token")));
+  const auth = useAuth();
 
   useEffect(() => {
     if (!accountOpen) return undefined;
@@ -35,13 +37,16 @@ export default function StoreHeader({ cartCount = 0 }) {
     };
   }, [accountOpen]);
 
-  const logOut = () => {
-    localStorage.removeItem("auth_token");
-    setSignedIn(false);
-    setAccountOpen(false);
-    navigate("/");
+  const logOut = async () => {
+  try {
+    await api("/auth/logout", { method: "POST" });
+  } catch (error) {
+    // even if the server fails, we still log out on this device
+  }
+  auth.logout();
+  setAccountOpen(false);
+  navigate("/");
   };
-
   return (
     <header className="oldleaf-header">
       <Link className="oldleaf-brand" to="/" aria-label="Old Leaf home">
@@ -68,20 +73,29 @@ export default function StoreHeader({ cartCount = 0 }) {
             <IoPerson aria-hidden="true" />
           </button>
           {accountOpen && (
-            <div className="oldleaf-account-menu" role="menu" aria-label="Account options">
-              {signedIn ? (
-                <>
-                  <Link className="body-6" role="menuitem" to="/profile" onClick={() => setAccountOpen(false)}>Profile</Link>
-                  <button className="body-6" role="menuitem" type="button" onClick={logOut}>Log out</button>
-                </>
-              ) : (
-                <>
-                  <Link className="body-6" role="menuitem" to="/login" onClick={() => setAccountOpen(false)}>Log in</Link>
-                  <Link className="body-6" role="menuitem" to="/signup" onClick={() => setAccountOpen(false)}>Sign up</Link>
-                </>
-              )}
-            </div>
-          )}
+  <div className="oldleaf-account-menu" role="menu" aria-label="Account options">
+    {auth.isLoggedIn ? (
+      <>
+        <Link className="body-6" role="menuitem" to="/profile" onClick={() => setAccountOpen(false)}>Profile</Link>
+        <Link className="body-6" role="menuitem" to="/orders" onClick={() => setAccountOpen(false)}>My orders</Link>
+        {auth.isAdmin && (
+          <>
+            <Link className="body-6" role="menuitem" to="/admin/books/add" onClick={() => setAccountOpen(false)}>Add book</Link>
+            <Link className="body-6" role="menuitem" to="/admin/books/modify" onClick={() => setAccountOpen(false)}>Modify book</Link>
+            <Link className="body-6" role="menuitem" to="/admin/orders" onClick={() => setAccountOpen(false)}>Publisher orders</Link>
+            <Link className="body-6" role="menuitem" to="/reports" onClick={() => setAccountOpen(false)}>Reports</Link>
+          </>
+        )}
+        <button className="body-6" role="menuitem" type="button" onClick={logOut}>Log out</button>
+      </>
+    ) : (
+      <>
+        <Link className="body-6" role="menuitem" to="/login" onClick={() => setAccountOpen(false)}>Log in</Link>
+        <Link className="body-6" role="menuitem" to="/signup" onClick={() => setAccountOpen(false)}>Sign up</Link>
+      </>
+    )}
+  </div>
+)}
         </div>
       </div>
     </header>
