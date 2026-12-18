@@ -11,5 +11,5 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
-for router in (auth.router, books.router, cart.router, orders.router, admin.router, reports.router):
+for router in (auth.router, books.router, cart.router, orders.router, orders.checkout_router, admin.router, reports.router ):
     app.include_router(router)
