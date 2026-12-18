@@ -4,7 +4,9 @@ import { IoAdd } from "react-icons/io5";
 import BookshopHero from "../components/BookshopHero.jsx";
 import BookCoverArt from "../components/BookCoverArt.jsx";
 import StoreHeader from "../components/StoreHeader.jsx";
-import { BOOKS, CATEGORIES } from "../data/books.js";
+import { CATEGORIES } from "../data/books.js";
+import { api } from "../api.js";
+import { toBook } from "../toBook.js";
 import "./Search.css";
 
 function BookStack({ books, activeIndex }) {
@@ -32,19 +34,27 @@ function BookStack({ books, activeIndex }) {
   );
 }
 
-export default function Search() {
+export <p className="oldleaf-featured-description">{currentBook.description}</p>default function Search() {
   const navigate = useNavigate();
   const [cartCount, setCartCount] = useState(() => Number(localStorage.getItem("cart_count") || 0));
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All books");
   const [activeIndex, setActiveIndex] = useState(0);
+  const [books, setBooks] = useState([]);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    api("/books/search")
+      .then((data) => setBooks(data.items.map(toBook)))
+      .catch((err) => setError(err.message));
+  }, []);
 
   const goToBook = useCallback((bookId) => navigate("/books/" + bookId, { state: { heroBookFlip: true } }), [navigate]);
-  const filteredBooks = useMemo(() => BOOKS.filter((book) => {
+  const filteredBooks = useMemo(() => books.filter((book) => {
     const matchesCategory = activeCategory === "All books" || book.category === activeCategory;
     const searchable = [book.isbn, book.title, book.authors.join(" "), book.publisher, book.category].join(" ").toLowerCase();
     return matchesCategory && searchable.includes(query.trim().toLowerCase());
-  }), [activeCategory, query]);
+  }),[books, activeCategory, query]);
 
   useEffect(() => setActiveIndex(0), [activeCategory, query]);
   useEffect(() => {
@@ -106,7 +116,7 @@ export default function Search() {
               </button>
             ))}
           </div>
-
+          {error && <p className="oldleaf-empty-state body-6">{error}</p>}
           {currentBook ? (
             <div className="oldleaf-featured-layout">
               <article className="oldleaf-featured-copy" aria-live="polite" aria-atomic="true">
@@ -114,7 +124,9 @@ export default function Search() {
                 <p className="oldleaf-featured-category">{currentBook.category}</p>
                 <h3>{currentBook.title}</h3>
                 <p className="oldleaf-featured-author">By {currentBook.authors.join(", ")}</p>
-                <p className="oldleaf-featured-description">{currentBook.description}</p>
+               <p className="oldleaf-featured-description">
+                  ISBN {currentBook.isbn} · {currentBook.publisher}, {currentBook.publicationYear} · {currentBook.quantityAvailable > 0 ? "In stock" : "Out of stock"}
+                </p>
                 <div className="oldleaf-featured-purchase">
                   <span className="oldleaf-featured-price">{currentBook.sellingPrice}</span>
                   <button className="oldleaf-featured-add" type="button" onClick={addToCart}>
@@ -137,3 +149,9 @@ export default function Search() {
     </main>
   );
 }
+
+// The home screen loads all books from GET /books/search.
+//  The customer or admin can type in the search box to search
+//  by ISBN, title, author, publisher or category, or press a category button.
+//  The matching book is shown with its category, authors, price, ISBN, publisher, 
+// publication year and availability (in stock or out of stock).
