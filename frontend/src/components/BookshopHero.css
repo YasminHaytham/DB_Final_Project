@@ -1,0 +1,117 @@
+.oldleaf-hero {
+  background: #000;
+  height: calc(100vh - 98px);
+  height: calc(100svh - 98px);
+  isolation: isolate;
+  left: 50%;
+  min-height: 420px;
+  overflow: hidden;
+  position: relative;
+  transform: translateX(-50%);
+  width: 100vw;
+}
+.oldleaf-hero-title {
+  color: #fff;
+  font-family: "Libre Caslon Display", Georgia, "Times New Roman", serif;
+  animation: oldleaf-wordmark-in 1400ms cubic-bezier(0.2, 0.8, 0.2, 1) 150ms both;
+  font-size: min(40vh, 25vw);
+  font-weight: 400;
+  left: 0;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  margin: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  text-align: center;
+  top: 2%;
+  z-index: 1;
+}
+.oldleaf-hero-copy {
+  color: rgba(255, 255, 255, 0.66);
+  font-family: Inter, Arial, sans-serif;
+  font-size: clamp(10px, 0.8vw, 13px);
+  font-weight: 500;
+  left: 0;
+  letter-spacing: 0.22em;
+  margin: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  text-align: center;
+  text-transform: uppercase;
+  top: 41%;
+  z-index: 1;
+}
+.oldleaf-hero-categories {
+  align-items: center;
+  animation: oldleaf-links-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 850ms both;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px clamp(12px, 2vw, 30px);
+  justify-content: center;
+  left: 50%;
+  max-width: min(90vw, 1180px);
+  position: absolute;
+  top: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  z-index: 4;
+}
+.oldleaf-hero-categories button {
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.68);
+  font-family: Inter, Arial, sans-serif;
+  font-size: clamp(10px, 0.76vw, 13px);
+  font-weight: 500;
+  padding: 4px 0;
+  transition: color 220ms ease;
+}
+.oldleaf-hero-categories button:hover,
+.oldleaf-hero-categories button.active { color: #fff; }
+.oldleaf-hero-canvas {
+  display: block;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  touch-action: pan-y;
+  width: 100%;
+  z-index: 2;
+}
+.oldleaf-hero-fallback { inset: 0; position: absolute; z-index: 2; }
+.oldleaf-hero-fallback button {
+  background: var(--book-cover);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 2px 5px 2px 2px;
+  box-shadow: inset -6px 0 0 var(--book-edge), 0 16px 30px rgba(0, 0, 0, 0.55);
+  height: clamp(100px, 19vh, 180px);
+  position: absolute;
+  transform: translateX(-50%) perspective(900px) rotateY(-10deg);
+  transition: transform 260ms ease;
+  width: clamp(48px, 5.8vw, 78px);
+}
+.oldleaf-hero-fallback button:hover { transform: translate(-50%, -8px) perspective(900px) rotateY(-10deg); }
+@keyframes oldleaf-wordmark-in {
+  from { filter: blur(14px); opacity: 0; transform: translateY(4vh); }
+  to { filter: blur(0); opacity: 1; transform: translateY(0); }
+}
+@keyframes oldleaf-links-in {
+  from { opacity: 0; transform: translate(-50%, 1.2vh); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+@media (max-width: 760px) {
+  .oldleaf-hero { height: calc(100vh - 94px); height: calc(100svh - 94px); min-height: 400px; }
+  .oldleaf-hero-title { font-size: 27vw; top: 8%; }
+  .oldleaf-hero-copy { font-size: 9px; top: 26%; }
+  .oldleaf-hero-categories { gap: 8px 18px; max-width: 86vw; top: 36%; width: 86vw; }
+  .oldleaf-hero-categories button { font-size: 10px; }
+  .oldleaf-hero-fallback button { height: clamp(96px, 17vh, 150px); width: 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .oldleaf-hero-canvas { scroll-behavior: auto; }
+  .oldleaf-hero-categories button,
+  .oldleaf-hero-fallback button { transition: none; }
+  .oldleaf-hero-title,
+  .oldleaf-hero-categories { animation: none; }
+}
