@@ -8,8 +8,8 @@ Interactive docs: `/docs`
 
 - JSON request and response bodies use `application/json`.
 - Customer endpoints require `Authorization: Bearer <access_token>`, except signup and login.
-- Prices are decimal amounts. The server calculates prices from the database; clients must not supply prices.
-- IDs are integers in these examples. Match the database's actual ID type.
+- Prices are decimal amounts. Responses serialize decimal values as strings. The server calculates prices from the database; clients must not supply prices.
+- User and order IDs are integers. Books are identified by their ISBN strings.
 - Text search filters can be combined. When multiple filters are supplied, a book must match all of them.
 - `available` is `true` when `quantity_available > 0`.
 - Errors use FastAPI's `{"detail": "message"}` format unless otherwise documented.
@@ -25,8 +25,12 @@ Request:
 
 ```json
 {
-  "name": "Mona Hassan",
+  "username": "mona",
+  "first_name": "Mona",
+  "last_name": "Hassan",
   "email": "mona@example.com",
+  "phone": "01012345678",
+  "shipping_address": "Cairo, Egypt",
   "password": "example-password"
 }
 ```
@@ -36,12 +40,17 @@ Response `201 Created`:
 ```json
 {
   "id": 42,
-  "name": "Mona Hassan",
-  "email": "mona@example.com"
+  "username": "mona",
+  "first_name": "Mona",
+  "last_name": "Hassan",
+  "email": "mona@example.com",
+  "phone": "01012345678",
+  "shipping_address": "Cairo, Egypt",
+  "role": "Customer"
 }
 ```
 
-Errors: `409 Conflict` if the email is already registered; `422 Unprocessable Entity` if input is invalid.
+Errors: `409 Conflict` if the username or email is already registered; `422 Unprocessable Entity` if input is invalid.
 
 ### `POST /auth/login`
 
@@ -51,7 +60,7 @@ Request:
 
 ```json
 {
-  "email": "mona@example.com",
+  "username": "mona",
   "password": "example-password"
 }
 ```
@@ -61,7 +70,17 @@ Response `200 OK`:
 ```json
 {
   "access_token": "<token>",
-  "token_type": "bearer"
+  "token_type": "bearer",
+  "user": {
+    "id": 42,
+    "username": "mona",
+    "first_name": "Mona",
+    "last_name": "Hassan",
+    "email": "mona@example.com",
+    "phone": "01012345678",
+    "shipping_address": "Cairo, Egypt",
+    "role": "Customer"
+  }
 }
 ```
 
@@ -94,10 +113,17 @@ Response `200 OK`:
 ```json
 {
   "id": 42,
-  "name": "Mona Hassan",
-  "email": "mona@example.com"
+  "username": "mona",
+  "email": "mona@example.com",
+  "first_name": "Mona",
+  "last_name": "Hassan",
+  "phone": "01012345678",
+  "shipping_address": "Cairo, Egypt",
+  "role": "Customer"
 }
 ```
+
+`role` is either `Admin` or `Customer`. Phone and shipping address may be null for an admin.
 
 ### `PATCH /profile`
 
@@ -107,12 +133,14 @@ Request:
 
 ```json
 {
-  "name": "Mona A. Hassan",
-  "email": "mona.a@example.com"
+  "first_name": "Mona",
+  "email": "mona.a@example.com",
+  "phone": "01012345678",
+  "shipping_address": "Cairo, Egypt"
 }
 ```
 
-Only supplied fields are changed.
+Editable fields are `first_name`, `last_name`, `email`, `phone`, and `shipping_address`. Only supplied fields are changed. Omit unchanged fields instead of sending null. The profile ID, username, and role are read only.
 
 Response `200 OK`: the updated profile, in the same shape as `GET /profile`.
 
@@ -152,7 +180,7 @@ Query parameters are optional:
 Example:
 
 ```http
-GET /books/search?title=database&category=technology
+GET /books/search?title=Clean&category=Science
 ```
 
 Response `200 OK`:
@@ -161,14 +189,14 @@ Response `200 OK`:
 {
   "items": [
     {
-      "id": 12,
-      "isbn": "9780131103627",
-      "title": "The C Programming Language",
-      "category": "Technology",
-      "authors": ["Brian W. Kernighan", "Dennis M. Ritchie"],
-      "publisher": "Prentice Hall",
-      "unit_price": 24.99,
-      "quantity_available": 5,
+      "isbn": "9780132350884",
+      "title": "Clean Code",
+      "category": "Science",
+      "authors": ["Robert C. Martin"],
+      "publisher": "Pearson",
+      "publication_year": 2008,
+      "unit_price": "450.00",
+      "quantity_available": 80,
       "available": true
     }
   ],
@@ -190,14 +218,14 @@ Response `200 OK`:
 {
   "items": [
     {
-      "book_id": 12,
-      "title": "The C Programming Language",
+      "isbn": "9780132350884",
+      "title": "Clean Code",
       "quantity": 2,
-      "unit_price": 24.99,
-      "line_total": 49.98
+      "unit_price": "450.00",
+      "line_total": "900.00"
     }
   ],
-  "total": 49.98
+  "total": "900.00"
 }
 ```
 
@@ -209,7 +237,7 @@ Request:
 
 ```json
 {
-  "book_id": 12,
+  "isbn": "9780132350884",
   "quantity": 2
 }
 ```
@@ -218,7 +246,7 @@ Response `200 OK`: the updated cart, in the same shape as `GET /cart`.
 
 Errors: `404 Not Found` if the book does not exist; `409 Conflict` if the requested quantity exceeds available stock.
 
-### `DELETE /cart/items/{book_id}`
+### `DELETE /cart/items/{isbn}`
 
 Remove a book from the signed-in customer's cart.
 
@@ -251,14 +279,14 @@ Response `201 Created`:
   "created_at": "2026-12-14T12:30:00Z",
   "items": [
     {
-      "book_id": 12,
-      "title": "The C Programming Language",
+      "isbn": "9780132350884",
+      "title": "Clean Code",
       "quantity": 2,
-      "unit_price": 24.99,
-      "line_total": 49.98
+      "unit_price": "450.00",
+      "line_total": "900.00"
     }
   ],
-  "total": 49.98
+  "total": "900.00"
 }
 ```
 
@@ -273,7 +301,7 @@ The card fields are for demo validation only. Do not persist them or include the
 
 ## Past orders
 
-### `GET /orders`
+### `GET /orders/past_orders`
 
 List the signed-in customer's previous orders, newest first.
 
@@ -285,14 +313,14 @@ Response `200 OK`:
     {
       "order_id": 105,
       "created_at": "2026-12-14T12:30:00Z",
-      "total": 49.98,
+      "total": "900.00",
       "books": [
         {
-          "book_id": 12,
-          "title": "The C Programming Language",
+          "isbn": "9780132350884",
+          "title": "Clean Code",
           "quantity": 2,
-          "unit_price": 24.99,
-          "line_total": 49.98
+          "unit_price": "450.00",
+          "line_total": "900.00"
         }
       ]
     }

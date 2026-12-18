@@ -6,8 +6,10 @@ They do not define or create database tables; those belong in database/schema.sq
 
 from datetime import datetime
 from decimal import Decimal
+from enum import Enum
+from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class APIModel(BaseModel):
@@ -16,31 +18,42 @@ class APIModel(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+ISBN = Annotated[str, Field(min_length=1, max_length=17)]
+BookPrice = Annotated[Decimal, Field(gt=0, max_digits=8, decimal_places=2)]
+Amount = Annotated[Decimal, Field(ge=0, decimal_places=2)]
+
+
+class UserRole(str, Enum):
+    ADMIN = "Admin"
+    CUSTOMER = "Customer"
+
+
+class BookCategory(str, Enum):
+    SCIENCE = "Science"
+    ART = "Art"
+    RELIGION = "Religion"
+    HISTORY = "History"
+    GEOGRAPHY = "Geography"
+
+
 # Authentication and customer profile
 class SignupRequest(APIModel):
-    name: str = Field(min_length=1, max_length=100)
+    username: str = Field(min_length=1, max_length=50)
+    first_name: str = Field(min_length=1, max_length=50)
+    last_name: str = Field(min_length=1, max_length=50)
     email: str = Field(
         min_length=3,
-        max_length=254,
+        max_length=100,
         pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$",
     )
+    phone: str = Field(min_length=1, max_length=20)
+    shipping_address: str = Field(min_length=1, max_length=255)
     password: str = Field(min_length=8, max_length=128)
 
 
 class LoginRequest(APIModel):
-    email: str = Field(min_length=3, max_length=254)
+    username: str = Field(min_length=1, max_length=50)
     password: str = Field(min_length=1, max_length=128)
-
-
-class CustomerResponse(APIModel):
-    id: int
-    name: str
-    email: str
-
-
-class TokenResponse(APIModel):
-    access_token: str
-    token_type: str = "bearer"
 
 
 class LogoutResponse(APIModel):
@@ -48,13 +61,43 @@ class LogoutResponse(APIModel):
 
 
 class ProfileUpdateRequest(APIModel):
-    name: str | None = Field(default=None, min_length=1, max_length=100)
+    first_name: str | None = Field(default=None, min_length=1, max_length=50)
+    last_name: str | None = Field(default=None, min_length=1, max_length=50)
     email: str | None = Field(
         default=None,
         min_length=3,
-        max_length=254,
+        max_length=100,
         pattern=r"^[^\s@]+@[^\s@]+\.[^\s@]+$",
     )
+    phone: str | None = Field(default=None, min_length=1, max_length=20)
+    shipping_address: str | None = Field(default=None, min_length=1, max_length=255)
+
+    @model_validator(mode="after")
+    def reject_null_fields(self):
+        if any(value is None for value in self.model_dump(exclude_unset=True).values()):
+            raise ValueError("Omit unchanged fields instead of sending null")
+        return self
+
+
+class ProfileResponse(APIModel):
+    id: int
+    username: str
+    email: str
+    first_name: str
+    last_name: str
+    phone: str | None
+    shipping_address: str | None
+    role: UserRole
+
+
+class CustomerResponse(ProfileResponse):
+    """Customer details returned after signup."""
+
+
+class TokenResponse(APIModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: ProfileResponse
 
 
 class PasswordChangeRequest(APIModel):
@@ -64,39 +107,39 @@ class PasswordChangeRequest(APIModel):
 
 # Book search
 class BookResponse(APIModel):
-    isbn: str
+    isbn: ISBN
     title: str
-    category: str
+    category: BookCategory
     authors: list[str]
     publisher: str
-    publication_year: int = Field(ge=0)
-    unit_price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
+    publication_year: int = Field(gt=0, le=32767)
+    unit_price: BookPrice
     quantity_available: int = Field(ge=0)
     available: bool
 
 
 class BookSearchResponse(APIModel):
     items: list[BookResponse]
-    count: int
+    count: int = Field(ge=0)
 
 
 # Cart
 class CartItemRequest(APIModel):
-    book_id: int = Field(gt=0)
+    isbn: ISBN
     quantity: int = Field(gt=0)
 
 
 class CartItemResponse(APIModel):
-    book_id: int
+    isbn: ISBN
     title: str
     quantity: int = Field(gt=0)
-    unit_price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
-    line_total: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
+    unit_price: BookPrice
+    line_total: Amount
 
 
 class CartResponse(APIModel):
     items: list[CartItemResponse]
-    total: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
+    total: Amount
 
 
 # Checkout and customer order history
@@ -109,24 +152,24 @@ class CheckoutRequest(APIModel):
 
 
 class OrderItemResponse(APIModel):
-    isbn: str
+    isbn: ISBN
     title: str
     quantity: int = Field(gt=0)
-    unit_price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
-    line_total: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
+    unit_price: BookPrice
+    line_total: Amount
 
 
 class OrderResponse(APIModel):
     order_id: int
     created_at: datetime
-    total: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
+    total: Amount
     books: list[OrderItemResponse]
 
 
 class CheckoutResponse(APIModel):
     order_id: int
     created_at: datetime
-    total: Decimal = Field(ge=0, max_digits=12, decimal_places=2)
+    total: Amount
     items: list[OrderItemResponse]
 
 
