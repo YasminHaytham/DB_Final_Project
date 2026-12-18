@@ -8,7 +8,7 @@ const LOOKS = [
 ];
 
 export function toBook(row, index) {
-  const look = LOOKS[index % LOOKS.length];
+  const look = LOOKS[(parseInt(row.isbn.slice(-1), 10) || 0) % LOOKS.length];
 
   return {
     id: row.isbn,

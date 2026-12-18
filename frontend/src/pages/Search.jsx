@@ -8,6 +8,7 @@ import { CATEGORIES } from "../data/books.js";
 import { api } from "../api.js";
 import { toBook } from "../toBook.js";
 import "./Search.css";
+import { useAuth } from "../AuthContext.jsx";
 
 function BookStack({ books, activeIndex }) {
   const stackedBooks = books.length > 0
@@ -36,6 +37,7 @@ function BookStack({ books, activeIndex }) {
 
 export <p className="oldleaf-featured-description">{currentBook.description}</p>default function Search() {
   const navigate = useNavigate();
+  const auth = useAuth();
   const [cartCount, setCartCount] = useState(() => Number(localStorage.getItem("cart_count") || 0));
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All books");
@@ -65,13 +67,25 @@ export <p className="oldleaf-featured-description">{currentBook.description}</p>
     return () => window.clearInterval(timer);
   }, [filteredBooks.length]);
 
-  const addToCart = () => {
+  const addToCart = async () => {
+  if (!auth.isLoggedIn) {
+    navigate("/login");
+    return;
+  }
+  try {
+    await api("/cart/items", { //asks the backend to add this book to the logged-in customer's cart
+      method: "POST",
+      body: { isbn: currentBook.isbn, quantity: 1 },
+    });
     setCartCount((count) => {
       const next = count + 1;
       localStorage.setItem("cart_count", String(next));
       return next;
     });
-  };
+  } catch (err) {
+    setError(err.message);
+  }
+};
 
   const currentBook = filteredBooks.length > 0 ? filteredBooks[activeIndex % filteredBooks.length] : null;
   const moveBook = (step) => {

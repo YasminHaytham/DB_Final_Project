@@ -1,15 +1,28 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../AuthContext.jsx";
 import { IoArrowBack, IoAdd } from "react-icons/io5";
 import BookCoverArt from "../components/BookCoverArt.jsx";
 import StoreHeader from "../components/StoreHeader.jsx";
-import { BOOKS } from "../data/books.js";
+import { api } from "../api.js";
+import { toBook } from "../toBook.js";
 import "./BookDetails.css";
 
 export default function BookDetails() {
   const { bookId } = useParams();
   const location = useLocation();
-  const book = BOOKS.find((item) => item.id === bookId);
+  const navigate = useNavigate();
+  const auth = useAuth();
+  const [error, setError] = useState("");
+  const [book, setBook] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    api("/books/search?isbn=" + bookId)
+      .then((data) => setBook(data.items.length > 0 ? toBook(data.items[0]) : null))
+      .catch(() => setBook(null))
+      .finally(() => setLoading(false));
+  }, [bookId]);
   const [cartCount, setCartCount] = useState(() => Number(localStorage.getItem("cart_count") || 0));
   const [added, setAdded] = useState(false);
   const [turning, setTurning] = useState(() => Boolean(location.state?.heroBookFlip));
@@ -20,14 +33,26 @@ export default function BookDetails() {
     return () => window.clearTimeout(timer);
   }, [turning]);
 
-  const addToCart = () => {
+  const addToCart = async () => {
+  if (!auth.isLoggedIn) {
+    navigate("/login");
+    return;
+  }
+  try {
+    await api("/cart/items", {
+      method: "POST",
+      body: { isbn: book.isbn, quantity: 1 },
+    });
     setCartCount((count) => {
       const next = count + 1;
       localStorage.setItem("cart_count", String(next));
       return next;
     });
     setAdded(true);
-  };
+  } catch (err) {
+    setError(err.message);
+  }
+};
 
   return (
     <main className="oldleaf-page">
@@ -41,7 +66,9 @@ export default function BookDetails() {
         <Link className="oldleaf-back-link body-6" to="/">
           <IoArrowBack aria-hidden="true" /> Back to the shelves
         </Link>
-        {book ? (
+        {loading ? (
+          <p className="body-6">Loading...</p>
+        ) : book ? (
           <article className={turning ? "oldleaf-details-card oldleaf-details-enter" : "oldleaf-details-card"}>
             <div className="oldleaf-details-cover oldleaf-book-cover">
               <BookCoverArt book={book} />
@@ -54,6 +81,7 @@ export default function BookDetails() {
               <button className="oldleaf-details-add button-sm" type="button" onClick={addToCart}>
                 <IoAdd aria-hidden="true" /> {added ? "Added to cart" : "Add to cart"}
               </button>
+              {error && <p style={{ color: "red" }}>{error}</p>}
               <dl className="oldleaf-book-facts">
                 <div><dt>ISBN</dt><dd>{book.isbn}</dd></div>
                 <div><dt>Title</dt><dd>{book.title}</dd></div>
@@ -77,3 +105,10 @@ export default function BookDetails() {
     </main>
   );
 }
+
+// When a logged-in customer presses "Add to cart" on the search or details screen,
+//  the screen sends the book's ISBN to POST /cart/items.
+//  The server adds one copy to the customer's cart, or increases the quantity
+//  if the book is already there, and the cart icon count goes up. If the user isn't logged
+//  in they are sent to the login screen.
+//  If the server refuses, its message is shown.
