@@ -51,14 +51,4 @@ BEGIN
         SET MESSAGE_TEXT = 'Not enough books in stock';
     END IF;
 END //
-
-CREATE TRIGGER decrease_stock
-AFTER INSERT ON Book_Order
-FOR EACH ROW
-BEGIN
-    UPDATE Book
-    SET quantity = quantity - NEW.quantity
-    WHERE ISBN = NEW.ISBN;
-END //
-
 DELIMITER ;
