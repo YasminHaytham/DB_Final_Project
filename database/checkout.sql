@@ -49,10 +49,11 @@ CREATE Procedure checkout(IN checkout_user_id INT,IN checkout_card_number VARCHA
         SET customer_order_id=LAST_INSERT_ID();
 
         -- Create book orders
-        INSERT INTO book_order (order_id, ISBN, quantity, unit_price)
-        SELECT customer_order_id,ISBN,quantity,unit_price FROM
-        cart c join book b on c.ISBN=b.ISBN
-        where c.user_id=checkout_user_id;
+       INSERT INTO book_order (order_id, ISBN, quantity, unit_price)
+       SELECT customer_order_id, c.ISBN, c.quantity, b.price
+       FROM cart c
+       JOIN book b ON c.ISBN = b.ISBN
+       WHERE c.user_id = checkout_user_id;
 
         -- Deduct Stock
         UPDATE book b JOIN cart c on b.ISBN=c.ISBN SET  b.quantity=b.quantity-c.quantity
