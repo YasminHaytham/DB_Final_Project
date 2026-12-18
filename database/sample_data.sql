@@ -218,3 +218,38 @@ INSERT INTO Cart (user_id, ISBN, quantity) VALUES
 (3, '9780141439518', 2),
 (5, '9781107616857', 1),
 (7, '9780201616224', 1);
+
+-- NEW AUTHORS
+INSERT INTO Author (author_id, name) VALUES
+(11, 'E. H. Gombrich'),
+(12, 'Jared Diamond'),
+(13, 'Vyasa'),
+(14, 'Gautama Buddha'),
+(15, 'C. S. Lewis'),
+(16, 'Tim Marshall'),
+(17, 'Judith Schalansky'),
+(18, 'Michael Blanding');
+
+-- NEW BOOKS
+INSERT INTO Book
+(ISBN, title, category, price, quantity, publication_year, threshold, publisher_id)
+VALUES
+('9781000000011', 'The Story of Art', 'Art', 380.00, 40, 1950, 8, 2),
+('9781000000028', 'Guns, Germs, and Steel', 'History', 320.00, 45, 1997, 10, 3),
+('9781000000035', 'The Bhagavad Gita', 'Religion', 250.00, 50, 2003, 10, 3),
+('9781000000042', 'The Dhammapada', 'Religion', 200.00, 40, 2001, 8, 2),
+('9781000000059', 'Mere Christianity', 'Religion', 260.00, 35, 2001, 8, 1),
+('9781000000066', 'Prisoners of Geography', 'Geography', 330.00, 60, 2015, 12, 1),
+('9781000000073', 'Atlas of Remote Islands', 'Geography', 420.00, 30, 2009, 6, 4),
+('9781000000080', 'The Map Thief', 'Geography', 310.00, 11, 2014, 10, 4);
+
+-- LINK BOOKS TO AUTHORS
+INSERT INTO Book_Author (ISBN, author_id) VALUES
+('9781000000011', 11),
+('9781000000028', 12),
+('9781000000035', 13),
+('9781000000042', 14),
+('9781000000059', 15),
+('9781000000066', 16),
+('9781000000073', 17),
+('9781000000080', 18);
