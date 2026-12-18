@@ -64,20 +64,20 @@ class PasswordChangeRequest(APIModel):
 
 # Book search
 class BookResponse(APIModel):
-    id: int
     isbn: str
     title: str
     category: str
     authors: list[str]
     publisher: str
-    unit_price: Decimal = Field(ge=0, max_digits=10, decimal_places=2)
-    quantity_available: int = Field(ge=0)
+    publication_year: int
+    unit_price: Decimal
+    quantity_available: int
     available: bool
 
 
 class BookSearchResponse(APIModel):
     items: list[BookResponse]
-    count: int = Field(ge=0)
+    count: int
 
 
 # Cart
