@@ -34,13 +34,13 @@ SELECT
     book.title,
     SUM(book_order.quantity) AS copies_sold 
 FROM book_order
-JOIN book AS book.ISBN = book_order.ISBN
+JOIN book ON book.ISBN = book_order.ISBN
 WHERE book.category = @category
 GROUP BY book.ISBN , book.title
 ORDER BY copies_sold DESC
 LIMIT 3;
 
---6d 4th query
+-- 6d 4th query
 SET @isbn = '9780132350884';
 SELECT book.ISBN, book.title, COUNT(publisher_order.order_id) AS times_ordered
 FROM book 
@@ -48,7 +48,7 @@ LEFT JOIN publisher_order  ON publisher_order.ISBN = book.ISBN
 WHERE book.ISBN = @isbn
 GROUP BY book.ISBN, book.title;
 
---6e 5th query
+-- .6e 5th query
 SELECT 
     order_id, 
     ISBN, 
