@@ -32,7 +32,7 @@ CREATE TABLE book(
 );
 
 CREATE TABLE author(
-    author_id INT PRIMARY KEY,
+    author_id INT AUTO_INCREMENT PRIMARY KEY ,
     `name` VARCHAR(100) NOT NULL
 );
 
