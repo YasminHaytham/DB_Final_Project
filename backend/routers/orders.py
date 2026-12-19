@@ -65,8 +65,8 @@ def checkout (body: CheckoutRequest, user=Depends(current_user)):
             order_id = cur.fetchone()["order_id"]
         except pymysql.err.operationalerror as e:
             msg = e.args[1]
-            if "negative" in msg.lower():
-                raise HTTPException(status_code=409, detail="Insufficient stock for one or more items in your cart")
-            raise HTTPException(status_code=400, detail= msg)
+            if "stock" in msg.lower():
+                raise HTTPException(status_code=409, detail=msg)
+            raise HTTPException(status_code=400, detail=msg)
         order = load_orders(cur, user["user_id"], order_id)[0]
     return {"order_id": order["order_id"], "created_at": order["created_at"], "total": order["total"], "items": order["books"]}
