@@ -123,6 +123,33 @@ class BookSearchResponse(APIModel):
     count: int = Field(ge=0)
 
 
+class BookCreateRequest(APIModel):
+    isbn: ISBN
+    title: str = Field(min_length=1, max_length=255)
+    category: BookCategory
+    authors: list[str] = Field(min_length=1)
+    publisher: str = Field(min_length=1, max_length=100)
+    publication_year: int = Field(gt=0, le=32767)
+    unit_price: BookPrice
+    quantity: int = Field(ge=0)
+    threshold: int = Field(ge=0)
+
+
+class BookUpdateRequest(APIModel):
+    title: str | None = Field(default=None, min_length=1, max_length=255)
+    category: BookCategory | None = None
+    publication_year: int | None = Field(default=None, gt=0, le=32767)
+    unit_price: BookPrice | None = None
+    quantity: int | None = Field(default=None, ge=0)
+    threshold: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def reject_null_fields(self):
+        if any(v is None for v in self.model_dump(exclude_unset=True).values()):
+            raise ValueError("Omit unchanged fields instead of sending null")
+        return self
+
+
 # Cart
 class CartItemRequest(APIModel):
     isbn: ISBN
@@ -175,4 +202,25 @@ class CheckoutResponse(APIModel):
 
 class OrderHistoryResponse(APIModel):
     items: list[OrderResponse]
+    count: int = Field(ge=0)
+
+
+#Publisher Order
+class PublisherOrderCreateRequest(APIModel):
+    isbn: ISBN
+    quantity: int = Field(gt=0)
+
+
+class PublisherOrderResponse(APIModel):
+    order_id: int
+    isbn: ISBN
+    title: str
+    quantity: int = Field(gt=0)
+    status: str
+    order_date: datetime
+    ordered_by: int | None
+
+
+class PublisherOrderListResponse(APIModel):
+    items: list[PublisherOrderResponse]
     count: int = Field(ge=0)
