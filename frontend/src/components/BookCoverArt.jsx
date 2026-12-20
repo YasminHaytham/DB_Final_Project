@@ -1,6 +1,9 @@
 import LeafMark from "./LeafMark.jsx";
+import { themedBook } from "../data/covers.js";
+import { useTheme } from "../theme.js";
 
-export default function BookCoverArt({ book, className = "" }) {
+export default function BookCoverArt({ book: source, className = "" }) {
+  const book = themedBook(source, useTheme());
   return (
     <div
       className={"oldleaf-cover-art oldleaf-cover-art-" + book.motif + " " + className}

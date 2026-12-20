@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { IoPerson } from "react-icons/io5";
 import LeafMark from "./LeafMark.jsx";
+import ThemeSwitch from "./ThemeSwitch.jsx";
+import { displayName, getSession, logout } from "../auth.js";
 
 function CartMark() {
   return (
@@ -17,7 +19,8 @@ export default function StoreHeader({ cartCount = 0 }) {
   const navigate = useNavigate();
   const accountRef = useRef(null);
   const [accountOpen, setAccountOpen] = useState(false);
-  const [signedIn, setSignedIn] = useState(() => Boolean(localStorage.getItem("auth_token")));
+  const [session, setSession] = useState(getSession);
+  const { signedIn, isAdmin, user } = session;
 
   useEffect(() => {
     if (!accountOpen) return undefined;
@@ -35,12 +38,16 @@ export default function StoreHeader({ cartCount = 0 }) {
     };
   }, [accountOpen]);
 
-  const logOut = () => {
-    localStorage.removeItem("auth_token");
-    setSignedIn(false);
+  const logOut = async () => {
     setAccountOpen(false);
+    await logout(); // clears the token, role and every item in the cart (Part 2, logout)
+    setSession(getSession());
     navigate("/");
   };
+
+  const menuLink = (to, label) => (
+    <Link className="body-6" role="menuitem" to={to} onClick={() => setAccountOpen(false)}>{label}</Link>
+  );
 
   return (
     <header className="oldleaf-header">
@@ -52,15 +59,18 @@ export default function StoreHeader({ cartCount = 0 }) {
         </span>
       </Link>
       <div className="oldleaf-nav-actions">
-        <button className="oldleaf-cart-button" type="button" aria-label={"Cart, " + cartCount + " books"} onClick={() => navigate("/cart")}>
-          <CartMark />
-          <span className="oldleaf-cart-count caption-3" aria-hidden="true">{cartCount}</span>
-        </button>
+        <ThemeSwitch />
+        {!isAdmin && (
+          <button className="oldleaf-cart-button" type="button" aria-label={"Cart, " + cartCount + " books"} onClick={() => navigate("/cart")}>
+            <CartMark />
+            <span className="oldleaf-cart-count caption-3" aria-hidden="true">{cartCount}</span>
+          </button>
+        )}
         <div className="oldleaf-account" ref={accountRef}>
           <button
             className="oldleaf-account-button"
             type="button"
-            aria-label="Account menu"
+            aria-label={signedIn ? "Account menu, signed in as " + (isAdmin ? "administrator" : "customer") : "Account menu"}
             aria-expanded={accountOpen}
             aria-haspopup="menu"
             onClick={() => setAccountOpen((open) => !open)}
@@ -71,13 +81,31 @@ export default function StoreHeader({ cartCount = 0 }) {
             <div className="oldleaf-account-menu" role="menu" aria-label="Account options">
               {signedIn ? (
                 <>
-                  <Link className="body-6" role="menuitem" to="/profile" onClick={() => setAccountOpen(false)}>Profile</Link>
+                  <div className="oldleaf-account-who">
+                    {displayName(user) && <span className="body-6">{displayName(user)}</span>}
+                    <small className="caption-5">{isAdmin ? "Administrator" : "Customer"}</small>
+                  </div>
+                  {menuLink("/search", "Search books")}
+                  {isAdmin ? (
+                    <>
+                      {menuLink("/admin/books/add", "Add a book")}
+                      {menuLink("/admin/books/modify", "Modify books")}
+                      {menuLink("/admin/orders", "Pending orders")}
+                      {menuLink("/reports", "Reports")}
+                    </>
+                  ) : (
+                    <>
+                      {menuLink("/cart", "Cart")}
+                      {menuLink("/orders", "Past orders")}
+                      {menuLink("/profile", "Profile")}
+                    </>
+                  )}
                   <button className="body-6" role="menuitem" type="button" onClick={logOut}>Log out</button>
                 </>
               ) : (
                 <>
-                  <Link className="body-6" role="menuitem" to="/login" onClick={() => setAccountOpen(false)}>Log in</Link>
-                  <Link className="body-6" role="menuitem" to="/signup" onClick={() => setAccountOpen(false)}>Sign up</Link>
+                  {menuLink("/login", "Log in")}
+                  {menuLink("/signup", "Sign up")}
                 </>
               )}
             </div>

@@ -1,0 +1,117 @@
+/* Checkout, Past Orders and Pending Orders. Uses the dark storefront tokens from Search.css;
+   form fields and alerts come from Auth.css. */
+.oldleaf-orders-content { padding-bottom: 24px; }
+
+.oldleaf-orders-heading { align-items: end; display: flex; flex-wrap: wrap; gap: 12px 24px; justify-content: space-between; margin: 8px 0 28px; }
+.oldleaf-orders-title {
+  color: var(--ol-text);
+  font-family: "Libre Caslon Display", Georgia, serif;
+  font-size: 44px;
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  line-height: 1;
+  margin: 0;
+  text-wrap: balance;
+}
+.oldleaf-orders-subtitle {
+  color: var(--ol-text);
+  font-family: "Libre Caslon Display", Georgia, serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 32px;
+  margin: 0 0 8px;
+  text-wrap: balance;
+}
+.oldleaf-orders-subtitle + .oldleaf-form { margin-top: 16px; }
+.oldleaf-orders-count { color: var(--ol-muted-2); margin: 10px 0 0; }
+.oldleaf-orders-lede { color: var(--ol-muted); margin: 0 0 20px; }
+.oldleaf-orders-note { color: var(--ol-muted-2); margin: 0 0 20px; }
+
+.oldleaf-orders-back,
+.oldleaf-orders-links a { align-items: center; color: var(--ol-accent); display: inline-flex; min-height: 44px; text-decoration: none; }
+.oldleaf-orders-back { align-items: center; display: inline-flex; gap: 6px; }
+.oldleaf-orders-back:hover,
+.oldleaf-orders-links a:hover { color: var(--ol-text); text-decoration: underline; }
+.oldleaf-orders-links { display: flex; gap: 20px; }
+
+.oldleaf-orders-card { min-width: 0; background: var(--ol-surface); border: 1px solid var(--ol-border); border-radius: 16px; padding: clamp(20px, 4vw, 32px); }
+.oldleaf-orders-layout { align-items: start; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr) 380px; }
+.oldleaf-orders-summary { position: sticky; top: 24px; }
+.oldleaf-orders-pair { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.oldleaf-orders-stack { display: grid; gap: 20px; grid-template-columns: minmax(0, 1fr); }
+
+/* Lines (checkout summary + receipt) */
+.oldleaf-orders-lines { list-style: none; margin: 0 0 8px; padding: 0; }
+.oldleaf-orders-line { align-items: center; border-bottom: 1px solid var(--ol-divider); color: var(--ol-text-soft); display: grid; gap: 12px; grid-template-columns: 40px minmax(0, 1fr) auto; padding: 12px 0; }
+.oldleaf-orders-line:first-child { padding-top: 0; }
+.oldleaf-orders-thumb { aspect-ratio: 2 / 3; border: 1px solid var(--ol-cover-edge); border-radius: 3px; display: block; isolation: isolate; overflow: hidden; position: relative; }
+.oldleaf-orders-line-copy { display: grid; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.oldleaf-orders-line-copy .caption-5 { color: var(--ol-muted-2); }
+
+.oldleaf-orders-totals { margin: 0 0 20px; }
+.oldleaf-orders-totals > div { align-items: baseline; display: flex; gap: 16px; justify-content: space-between; padding: 8px 0; }
+.oldleaf-orders-totals dt { color: var(--ol-muted); }
+.oldleaf-orders-totals dd { color: var(--ol-text-soft); margin: 0; text-align: right; }
+.oldleaf-orders-grand { border-top: 1px solid var(--ol-divider); margin-top: 8px; padding-top: 16px !important; }
+.oldleaf-orders-grand dt,
+.oldleaf-orders-grand dd { color: var(--ol-text); }
+
+/* Buttons */
+.oldleaf-orders-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+.oldleaf-orders-note.caption-5 { margin: 12px 0 0; }
+
+/* Receipt */
+.oldleaf-orders-receipt { margin: 0 auto; max-width: 640px; }
+.oldleaf-orders-facts { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 0 0 24px; }
+.oldleaf-orders-facts dt { color: var(--ol-muted-2); margin-bottom: 4px; }
+.oldleaf-orders-facts dd { color: var(--ol-text); margin: 0; }
+
+/* Past orders + tables */
+.oldleaf-orders-past-head { align-items: start; display: flex; gap: 16px; justify-content: space-between; margin-bottom: 16px; }
+.oldleaf-orders-past-head .oldleaf-orders-subtitle { margin-bottom: 4px; }
+.oldleaf-orders-date { color: var(--ol-muted-2); margin: 0; }
+.oldleaf-orders-past-total { color: var(--ol-text); margin: 0; }
+.oldleaf-orders-tablecard { padding-bottom: clamp(8px, 2vw, 16px); padding-top: clamp(8px, 2vw, 16px); }
+.oldleaf-orders-scroll { overflow-x: auto; position: relative; }
+.oldleaf-orders-scroll:focus-visible { border-radius: 8px; }
+.oldleaf-orders-table { border-collapse: collapse; width: 100%; }
+.oldleaf-orders-table th { color: var(--ol-muted-2); font-weight: 500; padding: 10px 12px 10px 0; text-align: left; }
+.oldleaf-orders-table td { border-top: 1px solid var(--ol-divider); color: var(--ol-text-soft); padding: 14px 12px 14px 0; vertical-align: middle; }
+.oldleaf-orders-table .oldleaf-orders-num { text-align: right; }
+.oldleaf-orders-table th:last-child,
+.oldleaf-orders-table td:last-child { padding-right: 0; }
+.oldleaf-orders-table td:first-child { max-width: 320px; overflow-wrap: anywhere; }
+.oldleaf-orders-booklink { color: var(--ol-text); text-decoration: none; }
+.oldleaf-orders-booklink:hover { text-decoration: underline; }
+.oldleaf-orders-isbn { color: var(--ol-muted-2); display: block; margin-top: 2px; }
+.oldleaf-orders-rowaction { white-space: nowrap; }
+.oldleaf-orders-rowaction > * + * { margin-left: 8px; }
+
+@media (max-width: 900px) {
+  .oldleaf-orders-layout { grid-template-columns: minmax(0, 1fr); }
+  .oldleaf-orders-summary { position: static; }
+}
+@media (max-width: 600px) {
+  .oldleaf-orders-title { font-size: 36px; }
+}
+@media (max-width: 520px) {
+  .oldleaf-orders-pair { grid-template-columns: minmax(0, 1fr); }
+  .oldleaf-orders-past-head { flex-direction: column; gap: 8px; }
+}
+
+/* Phones: stack wide tables into labelled rows instead of scrolling sideways. Roles are set in the JSX
+   so the table semantics survive display: block. */
+@media (max-width: 600px) {
+  .oldleaf-orders-stacked thead { clip: rect(0, 0, 0, 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
+  .oldleaf-orders-stacked,
+  .oldleaf-orders-stacked tbody,
+  .oldleaf-orders-stacked tr { display: block; }
+  .oldleaf-orders-stacked tr { border-top: 1px solid var(--ol-divider); padding: 14px 0; }
+  .oldleaf-orders-stacked tr:first-child { border-top: 0; padding-top: 0; }
+  .oldleaf-orders-stacked td { align-items: baseline; border: 0; display: flex; gap: 16px; justify-content: space-between; max-width: none; padding: 3px 0; text-align: right; }
+  .oldleaf-orders-stacked td.oldleaf-orders-lead { display: block; padding-bottom: 6px; text-align: left; }
+  .oldleaf-orders-stacked td[data-label]::before { color: var(--ol-muted-2); content: attr(data-label); font-size: 12px; }
+  .oldleaf-orders-stacked td.oldleaf-orders-rowaction { justify-content: flex-start; padding-top: 10px; white-space: normal; }
+  .oldleaf-orders-stacked td.oldleaf-orders-rowaction > * + * { margin-left: 8px; }
+}
+

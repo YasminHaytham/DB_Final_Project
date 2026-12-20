@@ -4,6 +4,7 @@ import { IoAdd } from "react-icons/io5";
 import BookshopHero from "../components/BookshopHero.jsx";
 import BookCoverArt from "../components/BookCoverArt.jsx";
 import StoreHeader from "../components/StoreHeader.jsx";
+import { addToCart as addBookToCart, cartErrorMessage } from "../cart.js";
 import { BOOKS, CATEGORIES } from "../data/books.js";
 import "./Search.css";
 
@@ -35,6 +36,7 @@ function BookStack({ books, activeIndex }) {
 export default function Search() {
   const navigate = useNavigate();
   const [cartCount, setCartCount] = useState(() => Number(localStorage.getItem("cart_count") || 0));
+  const [cartNotice, setCartNotice] = useState("");
   const [query, setQuery] = useState("");
   const [activeCategory, setActiveCategory] = useState("All books");
   const [activeIndex, setActiveIndex] = useState(0);
@@ -55,12 +57,13 @@ export default function Search() {
     return () => window.clearInterval(timer);
   }, [filteredBooks.length]);
 
-  const addToCart = () => {
-    setCartCount((count) => {
-      const next = count + 1;
-      localStorage.setItem("cart_count", String(next));
-      return next;
-    });
+  const addToCart = async (book) => {
+    setCartNotice("");
+    try {
+      setCartCount((await addBookToCart(book)).count);
+    } catch (error) {
+      setCartNotice(cartErrorMessage(error));
+    }
   };
 
   const currentBook = filteredBooks.length > 0 ? filteredBooks[activeIndex % filteredBooks.length] : null;
@@ -117,10 +120,11 @@ export default function Search() {
                 <p className="oldleaf-featured-description">{currentBook.description}</p>
                 <div className="oldleaf-featured-purchase">
                   <span className="oldleaf-featured-price">{currentBook.sellingPrice}</span>
-                  <button className="oldleaf-featured-add" type="button" onClick={addToCart}>
+                  <button className="oldleaf-featured-add" type="button" onClick={() => addToCart(currentBook)}>
                     <IoAdd aria-hidden="true" /> Add to cart
                   </button>
                 </div>
+                {cartNotice && <p className="oldleaf-featured-notice body-6" role="alert">{cartNotice}</p>}
                 <div className="oldleaf-featured-controls">
                   <span>{String(activeIndex + 1).padStart(2, "0")} <i /> {String(filteredBooks.length).padStart(2, "0")}</span>
                   <button type="button" onClick={() => moveBook(-1)} aria-label="Previous book" disabled={filteredBooks.length < 2}>←</button>

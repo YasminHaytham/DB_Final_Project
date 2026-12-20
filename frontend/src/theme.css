@@ -1,0 +1,211 @@
+/* Theme tokens. Dark is the original storefront (values unchanged).
+   Light uses the Old Leaf palette: warm cream page, terracotta for headings and highlights, forest for
+   navigation and icons, sage for badges, sand for borders and secondary surfaces, charcoal for text.
+   Contrast (WCAG): body text 12:1, secondary text at least 5:1, forest buttons with cream text 8.9:1,
+   control borders at least 3.2:1. Terracotta #C9341D is 4.4:1 on cream, which clears the 3:1 bar for large
+   text and graphics, so it is used exactly for headings (24px+), underlines and icons; small text uses
+   --ol-accent, a deeper terracotta (5.3:1). */
+:root,
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --ol-bg: #000;
+  --ol-surface: #0d0d0d;
+  --ol-surface-2: #111;
+  --ol-cover-bg: #161616;
+  --ol-skeleton: #181818;
+  --ol-hover-bg: #222;
+  --ol-hover-overlay: rgba(255, 255, 255, 0.1);
+
+  --ol-border: #242424;
+  --ol-divider: #292929;
+  --ol-border-input: #303030;
+  --ol-border-input-hover: #4a4a4a;
+  --ol-border-strong: #3d3d3d;
+  --ol-border-hover: #999;
+  --ol-cover-edge: rgba(255, 255, 255, 0.17);
+
+  --ol-text: #f5f3ef;
+  --ol-text-soft: #f0efec;
+  --ol-text-body: #e8e0d3;
+  --ol-text-strong: #fff;
+  --ol-text-2: #c4c4c4;
+  --ol-muted: #a5a5a5;
+  --ol-muted-2: #969696;
+  --ol-faint: #858585;
+  --ol-disabled: #666;
+  --ol-accent: #b8a58a;
+  --ol-hero-muted: rgba(255, 255, 255, 0.66);
+  --ol-tagline: rgba(245, 243, 239, 0.72);
+
+  --ol-on-primary: #090909;
+  --ol-primary-hover: #dedbd4;
+  --ol-primary-disabled: #bdb9b0;
+
+  --ol-primary: #f5f3ef;
+  --ol-primary-border: transparent;
+  --ol-on-accent: #090909;
+  --ol-secondary-bg: transparent;
+  --ol-secondary-border: #3d3d3d;
+  --ol-secondary-hover-bg: #222;
+  --ol-secondary-hover-border: #999;
+  --ol-switch-thumb: #090909;
+
+  --ol-danger-bg: #1a0f0c;
+  --ol-danger-border: #4a2a20;
+  --ol-danger-text: #e6b5a3;
+  --ol-danger-strong: #b3563f;
+  --ol-error-text: #e6b5a3;
+  --ol-ok-bg: #11160f;
+  --ol-ok-border: #2c3a26;
+  --ol-ok-text: #b9d1ae;
+  --ol-info-bg: #14110c;
+  --ol-info-border: #4a3f2c;
+  --ol-info-text: #e0d2b8;
+
+  --ol-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23aaa' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  --ol-switch-track: #b8a58a;
+  --ol-switch-track-on: #BA5A38;
+}
+
+/* Light */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  /* Palette */
+  --bg-cream: #F3EADB;
+  --surface-sand: #D9CDB9;
+  --accent-terracotta: #C9341D;
+  --ink-forest: #25443D;
+  --badge-sage: #A9C7BC;
+  --ink-charcoal: #292B28;
+  /* Book covers (see data/covers.js, which mirrors these as hex for the canvas) */
+  --cover-brick: #A83222;
+  --cover-burnt-orange: #C65A2E;
+  --cover-mustard: #C3A83B;
+  --cover-dusty-sage: #718D7B;
+  --cover-teal: #477C78;
+  --cover-dusty-blue: #526F91;
+  --cover-plum: #88738F;
+  --cover-taupe: #A99B88;
+  --cover-cream: #E8DDC8;
+  --cover-forest: #25443D;
+
+  /* Surfaces */
+  --ol-bg: var(--bg-cream);
+  --ol-surface: color-mix(in srgb, var(--surface-sand) 34%, var(--bg-cream)); /* cards: a sand-tinted paper */
+  --ol-surface-2: color-mix(in srgb, var(--bg-cream) 55%, #fff); /* inputs and menus: lighter, so fields stand out */
+  --ol-cover-bg: color-mix(in srgb, var(--surface-sand) 55%, var(--bg-cream));
+  --ol-skeleton: color-mix(in srgb, var(--surface-sand) 55%, var(--bg-cream));
+  --ol-hover-bg: color-mix(in srgb, var(--badge-sage) 45%, var(--bg-cream));
+  --ol-hover-overlay: color-mix(in srgb, var(--ink-forest) 9%, transparent);
+
+  /* Borders: sand for decoration, charcoal for anything that must be seen (3:1) */
+  --ol-border: var(--surface-sand);
+  --ol-divider: color-mix(in srgb, var(--surface-sand) 65%, var(--ol-surface));
+  --ol-border-input: color-mix(in srgb, var(--ink-charcoal) 60%, var(--ol-surface-2));
+  --ol-border-input-hover: var(--ink-forest);
+  --ol-border-strong: var(--ink-forest);
+  --ol-border-hover: var(--ink-forest);
+  --ol-cover-edge: color-mix(in srgb, var(--ink-charcoal) 30%, transparent);
+
+  /* Text */
+  --ol-text: var(--ink-charcoal);
+  --ol-text-soft: var(--ink-charcoal);
+  --ol-text-body: var(--ink-charcoal);
+  --ol-text-strong: var(--ink-charcoal);
+  --ol-text-2: color-mix(in srgb, var(--ink-charcoal) 92%, var(--bg-cream));
+  --ol-muted: color-mix(in srgb, var(--ink-charcoal) 84%, var(--bg-cream));
+  --ol-muted-2: color-mix(in srgb, var(--ink-charcoal) 78%, var(--bg-cream));
+  --ol-faint: color-mix(in srgb, var(--ink-charcoal) 70%, var(--bg-cream));
+  --ol-disabled: color-mix(in srgb, var(--ink-charcoal) 45%, var(--bg-cream));
+  --ol-accent: color-mix(in srgb, var(--accent-terracotta) 84%, var(--ink-charcoal)); /* links, focus ring, selection */
+  --ol-hero-muted: var(--ink-forest);
+  --ol-tagline: var(--ink-forest);
+
+  /* Headings and badges */
+  --ol-heading: var(--accent-terracotta); /* h1 and h2 */
+  --ol-heading-2: var(--ink-forest); /* h3 and card headings */
+  --ol-subtitle-bg: var(--badge-sage);
+  --ol-subtitle-ink: var(--ink-forest);
+
+  /* Buttons: forest with cream text; secondary buttons sit on sand */
+  --ol-primary: var(--ink-forest);
+  --ol-primary-border: var(--ink-forest);
+  --ol-on-primary: var(--bg-cream);
+  --ol-on-accent: var(--bg-cream);
+  --ol-primary-hover: color-mix(in srgb, var(--ink-forest) 86%, var(--accent-terracotta)); /* a hint of terracotta */
+  --ol-primary-active: color-mix(in srgb, var(--ink-forest) 80%, var(--ink-charcoal));
+  --ol-primary-disabled: color-mix(in srgb, var(--ink-forest) 35%, var(--bg-cream));
+  --ol-secondary-bg: var(--surface-sand);
+  --ol-secondary-border: var(--ink-forest);
+  --ol-secondary-hover-bg: var(--badge-sage);
+  --ol-secondary-hover-border: var(--ink-forest);
+
+  /* Feedback */
+  --ol-danger-bg: color-mix(in srgb, var(--accent-terracotta) 13%, var(--bg-cream));
+  --ol-danger-border: color-mix(in srgb, var(--accent-terracotta) 45%, var(--bg-cream));
+  --ol-danger-text: color-mix(in srgb, var(--accent-terracotta) 60%, var(--ink-charcoal));
+  --ol-danger-strong: var(--accent-terracotta);
+  --ol-error-text: color-mix(in srgb, var(--accent-terracotta) 80%, var(--ink-charcoal));
+  --ol-ok-bg: color-mix(in srgb, var(--badge-sage) 50%, var(--bg-cream));
+  --ol-ok-border: color-mix(in srgb, var(--badge-sage) 70%, var(--ink-forest));
+  --ol-ok-text: var(--ink-forest);
+  --ol-info-bg: color-mix(in srgb, var(--surface-sand) 60%, var(--bg-cream));
+  --ol-info-border: color-mix(in srgb, var(--surface-sand) 70%, var(--ink-charcoal));
+  --ol-info-text: var(--ink-charcoal);
+
+  --ol-select-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2325443D' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E");
+  --ol-switch-track-on: var(--accent-terracotta);
+  --ol-switch-thumb: var(--bg-cream);
+}
+
+/* Light-only treatments. Every selector is scoped to the light theme, so dark is untouched. */
+
+/* Headings: h1 and h2 in terracotta (24px and up, where 4.4:1 is enough), h3 and card headings in forest */
+:root[data-theme="light"] :is(h1, h2) { color: var(--ol-heading); }
+:root[data-theme="light"] :is(h3, .oldleaf-orders-subtitle, .oldleaf-cartpage-summary h2, .oldleaf-cartpage-empty h2) { color: var(--ol-heading-2); }
+
+/* Navigation and header icons in forest; the active or hovered item gets terracotta */
+:root[data-theme="light"] :is(.oldleaf-brand, .oldleaf-brand-copy .title-1, .oldleaf-logo, .oldleaf-cart-button, .oldleaf-account-button) { color: var(--ink-forest); }
+:root[data-theme="light"] .oldleaf-logo { fill: var(--ink-forest); }
+:root[data-theme="light"] :is(.oldleaf-cart-button, .oldleaf-account-button):hover { color: var(--accent-terracotta); } /* icons only need 3:1 */
+:root[data-theme="light"] .oldleaf-cart-count { background: var(--ink-forest); color: var(--bg-cream); }
+:root[data-theme="light"] .oldleaf-hero-categories button:is(:hover, .active) {
+  color: var(--ol-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--accent-terracotta);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.4em;
+}
+:root[data-theme="light"] .oldleaf-account-menu :is(a, button):hover { color: var(--ol-accent); }
+
+/* Catalog category pills: sage when active, with a terracotta ring; terracotta ring on hover */
+:root[data-theme="light"] .oldleaf-category { color: var(--ink-forest); }
+:root[data-theme="light"] .oldleaf-category:hover { border-color: var(--accent-terracotta); }
+:root[data-theme="light"] .oldleaf-category.active { background: var(--badge-sage); border-color: var(--accent-terracotta); box-shadow: inset 0 0 0 1px var(--accent-terracotta); color: var(--ink-forest); }
+
+/* Badges, subtitles and eyebrows: sage with forest text (5.9:1) */
+:root[data-theme="light"] :is(
+  .oldleaf-orders-count, .oldleaf-cartpage-count, .oldleaf-auth-lede,
+  .oldleaf-hero-copy, .oldleaf-brand-copy small,
+  .oldleaf-catalog-overline, .oldleaf-featured-kicker, .oldleaf-featured-category,
+  .oldleaf-details-eyebrow, .oldleaf-details-authors, .oldleaf-featured-author
+) {
+  background: var(--ol-subtitle-bg);
+  border-radius: 6px;
+  color: var(--ol-subtitle-ink);
+  max-width: 100%;
+  padding: 0.2em 0.6em;
+  width: fit-content;
+}
+:root[data-theme="light"] .oldleaf-hero-copy { margin-inline: auto; }
+:root[data-theme="light"] :is(.oldleaf-catalog-overline, .oldleaf-details-eyebrow) { margin-bottom: 8px; }
+
+/* A disabled button reads as sand with muted ink instead of a washed-out forest */
+:root[data-theme="light"] .oldleaf-button:disabled:not(.oldleaf-button-secondary) { background: var(--surface-sand); border-color: var(--surface-sand); color: var(--ol-muted-2); }
+
+/* Pressed state for filled buttons */
+:root[data-theme="light"] :is(.oldleaf-button, .oldleaf-add-button, .oldleaf-featured-add, .oldleaf-details-add):active:not(:disabled) { background: var(--ol-primary-active); }
+
+/* Colour changes between themes are quick and never animate layout */
+:root { transition: none; }

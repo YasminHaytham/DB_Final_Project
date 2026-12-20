@@ -1,0 +1,67 @@
+/* Shared vocabulary for the task pages (cart, checkout, orders, auth, admin):
+   one button shape, one alert/notice style, one form layout, loading skeletons, and the
+   palette-themed browser surfaces. Page stylesheets add layout only. */
+
+/* Buttons */
+.oldleaf-button {
+  align-items: center;
+  background: var(--ol-primary);
+  border: 1px solid var(--ol-primary-border);
+  border-radius: 4px;
+  color: var(--ol-on-primary);
+  display: inline-flex;
+  font-weight: 500;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 20px;
+  text-decoration: none;
+  transition: background 200ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.oldleaf-button:hover:not(:disabled) { background: var(--ol-primary-hover); }
+.oldleaf-button:active:not(:disabled) { transform: translateY(1px); }
+.oldleaf-button:disabled { background: var(--ol-primary-disabled); cursor: default; }
+.oldleaf-button-secondary { background: var(--ol-secondary-bg); border-color: var(--ol-secondary-border); color: var(--ol-text); }
+.oldleaf-button-secondary:hover:not(:disabled) { background: var(--ol-secondary-hover-bg); border-color: var(--ol-secondary-hover-border); }
+.oldleaf-button-secondary:disabled { background: transparent; color: var(--ol-faint); }
+.oldleaf-button-block { width: 100%; }
+.oldleaf-button-small { min-height: 36px; padding: 0 14px; white-space: nowrap; }
+@media (pointer: coarse) {
+  .oldleaf-button-small { min-height: 44px; }
+}
+
+/* Feedback: errors, success, and the tan-tinted informational variant used on Modify Books */
+.oldleaf-alert,
+.oldleaf-notice { border-radius: 12px; margin: 0 0 20px; padding: 12px 16px; }
+.oldleaf-alert { background: var(--ol-danger-bg); border: 1px solid var(--ol-danger-border); color: var(--ol-danger-text); }
+.oldleaf-notice { background: var(--ol-ok-bg); border: 1px solid var(--ol-ok-border); color: var(--ol-ok-text); }
+
+/* Forms */
+.oldleaf-form { display: grid; gap: 16px; }
+.oldleaf-form-grid { display: grid; gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.oldleaf-form-full { grid-column: 1 / -1; }
+@media (max-width: 560px) {
+  .oldleaf-form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Loading: skeleton rows instead of a line of text */
+.oldleaf-skeleton { display: grid; gap: 12px; }
+.oldleaf-skeleton-row { animation: oldleaf-skeleton 1.4s cubic-bezier(0.22, 1, 0.36, 1) infinite alternate; background: var(--ol-skeleton); border-radius: 8px; height: 64px; }
+.oldleaf-skeleton-row:first-of-type { height: 28px; width: 40%; }
+@keyframes oldleaf-skeleton { from { opacity: 0.45; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .oldleaf-skeleton-row { animation: none; }
+}
+
+/* Browser surfaces taken from the palette */
+.oldleaf-page ::selection { background: var(--ol-accent); color: var(--ol-on-accent); }
+.oldleaf-page input,
+.oldleaf-page textarea { caret-color: var(--ol-accent); }
+.oldleaf-page a { text-underline-offset: 0.2em; }
+.oldleaf-orders-scroll,
+.oldleaf-page textarea { scrollbar-color: var(--ol-border-strong) transparent; scrollbar-width: thin; }
+
+/* Money, quantities and counts line up in columns */
+.oldleaf-page :where(.oldleaf-orders-num, td, dd, output, .oldleaf-cartpage-line, .oldleaf-orders-past-total, .oldleaf-cart-count) { font-variant-numeric: tabular-nums; }
+
+/* Prose stays within a comfortable measure; headings balance their lines */
+.oldleaf-page :where(.oldleaf-orders-lede, .oldleaf-orders-note, .oldleaf-orders-count, .oldleaf-auth-lede, .oldleaf-cartpage-empty p, .oldleaf-admin-result) { max-width: 65ch; }

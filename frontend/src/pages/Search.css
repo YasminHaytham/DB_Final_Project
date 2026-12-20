@@ -11,7 +11,7 @@
 body {
   background: #f7f4ed;
   margin: 0;
-  min-width: 320px;
+  min-width: 0; /* was 320px: with a desktop scrollbar a 320px window overflowed by 15px */
 }
 
 button, input { font: inherit; }
@@ -30,17 +30,21 @@ button { cursor: pointer; }
 .caption-5 { font-size: 12px; font-weight: 400; line-height: 16px; }
 
 .oldleaf-page {
+  --page-pad: 24px; /* one value drives the page padding and the full-bleed home scene, so they can't drift apart */
   background: #f7f4ed;
   color: #211f1b;
   min-height: 100vh;
-  padding: 16px 24px 64px;
+  overflow-x: clip; /* clips stray transformed children without making a scroll container (sticky keeps working) */
+  padding: 16px var(--page-pad) 64px;
 }
 
 .oldleaf-home-scene {
   background: #f0eadf;
-  margin: -16px -24px 0;
-  padding: 16px 24px 0;
+  margin: -16px calc(var(--page-pad) * -1) 0;
+  padding: 16px var(--page-pad) 0;
 }
+/* The hero spans the whole scene, so its wrapper must not cap the width at 1120px */
+.oldleaf-home-scene > .oldleaf-content { max-width: none; }
 
 .oldleaf-header {
   animation: oldleaf-nav-in 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 700ms both;
@@ -68,7 +72,7 @@ button { cursor: pointer; }
 }
 
 .oldleaf-logo {
-  fill: #315b45;
+  fill: var(--ol-accent);
   height: 30px;
   stroke: none;
   width: 30px;
@@ -85,8 +89,8 @@ button { cursor: pointer; }
   color: #264b38;
   display: inline-flex;
   justify-content: center;
-  min-height: 40px;
-  min-width: 42px;
+  min-height: 44px;
+  min-width: 44px;
   padding: 8px;
   position: relative;
   transition: background-color 250ms cubic-bezier(0.22, 1, 0.36, 1), transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -229,8 +233,8 @@ button { cursor: pointer; }
   transition: background-color 250ms cubic-bezier(0.22, 1, 0.36, 1), color 250ms cubic-bezier(0.22, 1, 0.36, 1), border-color 250ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.oldleaf-category:hover { border-color: #315b45; color: #264b38; }
-.oldleaf-category.active { background: #315b45; border-color: #315b45; color: #fffdf8; }
+.oldleaf-category:hover { border-color: var(--ol-accent); color: #264b38; }
+.oldleaf-category.active { background: var(--ol-accent); border-color: var(--ol-accent); color: #fffdf8; }
 
 .oldleaf-book-grid {
   display: grid;
@@ -328,12 +332,12 @@ button { cursor: pointer; }
 
 .oldleaf-book-copy { min-width: 0; }
 .oldleaf-book-copy h3 { font-size: 18px; line-height: 23px; margin: 0 0 4px; text-wrap: pretty; }
-.oldleaf-book-copy p { color: #e8e0d3; margin: 0 0 8px; }
+.oldleaf-book-copy p { color: var(--ol-text-body); margin: 0 0 8px; }
 .oldleaf-book-price { color: #fffdf8; display: inline-block; }
 
 .oldleaf-add-button {
   align-items: center;
-  background: #315b45;
+  background: var(--ol-accent);
   border: 0;
   border-radius: 999px;
   color: #fffdf8;
@@ -372,8 +376,8 @@ button { cursor: pointer; }
 .oldleaf-page :focus-visible { outline: 3px solid #8ba58e; outline-offset: 3px; }
 
 @media (max-width: 760px) {
-  .oldleaf-page { padding: 12px 12px 48px; }
-  .oldleaf-home-scene { margin: -12px -12px 0; padding: 12px 12px 0; }
+  .oldleaf-page { --page-pad: 12px; padding: 12px var(--page-pad) 48px; }
+  .oldleaf-home-scene { margin: -12px calc(var(--page-pad) * -1) 0; padding: 12px var(--page-pad) 0; }
   .oldleaf-book-grid { gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .oldleaf-book-reveal { min-height: 100px; opacity: 1; padding: 8px; transform: none; visibility: visible; }
   .oldleaf-book-copy h3 { font-size: 16px; font-weight: 500; line-height: 20px; }
@@ -383,7 +387,7 @@ button { cursor: pointer; }
 }
 
 @media (max-width: 360px) {
-  .oldleaf-page { padding-left: 8px; padding-right: 8px; }
+  .oldleaf-page { --page-pad: 8px; }
   .oldleaf-book-grid { gap: 8px; }
   .oldleaf-book-reveal { gap: 4px; padding: 8px; }
 }
@@ -394,64 +398,64 @@ button { cursor: pointer; }
 
 /* Folio-inspired dark storefront treatment */
 :root,
-body { background: #000; color: #f5f3ef; font-family: Inter, Arial, sans-serif; }
-.oldleaf-page { background: #000; color: #f5f3ef; }
-.oldleaf-home-scene { background: #000; }
+body { background: var(--ol-bg); color: var(--ol-text); font-family: Inter, Arial, sans-serif; }
+.oldleaf-page { background: var(--ol-bg); color: var(--ol-text); }
+.oldleaf-home-scene { background: var(--ol-bg); }
 .oldleaf-header {
   background: transparent;
   border-color: transparent;
   border-radius: 0;
 }
-.oldleaf-brand { color: #f5f3ef; gap: 10px; }
+.oldleaf-brand { color: var(--ol-text); gap: 10px; min-height: 44px; }
 .oldleaf-brand-copy { display: grid; gap: 1px; }
 .oldleaf-brand-copy .title-1 {
-  color: #f5f3ef;
+  color: var(--ol-text);
   font-family: "Libre Caslon Display", Georgia, serif;
   font-size: 24px;
   font-weight: 400;
   line-height: 24px;
 }
 .oldleaf-brand-copy small {
-  color: rgba(245, 243, 239, 0.6);
-  font-size: 9px;
+  color: var(--ol-tagline);
+  font-size: 10px;
   letter-spacing: 0.04em;
 }
-.oldleaf-logo { fill: #b8a58a; }
+.oldleaf-logo { fill: var(--ol-accent); }
 .oldleaf-cart-button,
-.oldleaf-account-button { color: #f5f3ef; }
+.oldleaf-account-button { color: var(--ol-text); }
 .oldleaf-cart-button:hover,
-.oldleaf-account-button:hover { background: rgba(255, 255, 255, 0.1); }
-.oldleaf-cart-count { background: #f5f3ef; border-color: #000; color: #000; }
-.oldleaf-account-menu { background: #111; border-color: #333; box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65); }
+.oldleaf-account-button:hover { background: var(--ol-hover-overlay); }
+.oldleaf-cart-count { background: var(--ol-text); border-color: var(--ol-bg); color: var(--ol-bg); }
+.oldleaf-account-menu { background: var(--ol-surface-2); border-color: var(--ol-border-input); box-shadow: 0 14px 36px rgba(0, 0, 0, 0.65); }
 .oldleaf-account-menu a,
-.oldleaf-account-menu button { color: #f5f3ef; }
+.oldleaf-account-menu button { color: var(--ol-text); }
 .oldleaf-account-menu a:hover,
-.oldleaf-account-menu button:hover { background: #222; }
-.oldleaf-catalog-heading h2 { color: #f5f3ef; font-family: "Libre Caslon Display", Georgia, serif; font-size: 38px; font-weight: 400; letter-spacing: -0.015em; }
-.oldleaf-catalog-heading p { color: #969696; }
+.oldleaf-account-menu button:hover { background: var(--ol-hover-bg); }
+.oldleaf-catalog-heading h2 { color: var(--ol-text); font-family: "Libre Caslon Display", Georgia, serif; font-size: 38px; font-weight: 400; letter-spacing: -0.015em; }
+.oldleaf-catalog-heading p { color: var(--ol-muted-2); }
 .oldleaf-catalog { padding-top: clamp(64px, 8vw, 120px); }
 .oldleaf-catalog-heading { margin-bottom: 24px; }
 .oldleaf-catalog-heading h2 { font-size: clamp(38px, 5vw, 64px); line-height: 1; margin: 0; }
 .oldleaf-catalog-overline {
-  color: #a99170;
+  color: var(--ol-accent);
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.2em;
   margin: 0 0 12px;
   text-transform: uppercase;
 }
-.oldleaf-search { background: #111; border-color: #303030; }
-.oldleaf-search svg { stroke: #aaa; }
-.oldleaf-search input { color: #f5f3ef; }
-.oldleaf-search input::placeholder { color: #858585; }
-.oldleaf-category { background: #111; border-color: #333; color: #ccc; }
-.oldleaf-category:hover { border-color: #aaa; color: #fff; }
-.oldleaf-category.active { background: #f5f3ef; border-color: #f5f3ef; color: #090909; }
+.oldleaf-search { background: var(--ol-surface-2); border-color: var(--ol-border-input); }
+.oldleaf-search svg { stroke: var(--ol-muted); }
+.oldleaf-search input { color: var(--ol-text); }
+.oldleaf-search input::placeholder { color: var(--ol-faint); }
+.oldleaf-category { background: var(--ol-surface-2); border-color: var(--ol-border-input); color: var(--ol-text-2); }
+.oldleaf-category:hover { border-color: var(--ol-muted); color: var(--ol-text-strong); }
+.oldleaf-category.active { background: var(--ol-primary); border-color: var(--ol-text); color: var(--ol-on-primary); }
 .oldleaf-book-reveal { background: rgba(0, 0, 0, 0.58); }
-.oldleaf-add-button { background: #f5f3ef; color: #090909; }
-.oldleaf-add-button:hover { background: #d7d2c9; }
-.oldleaf-empty-state { background: #111; border-color: #303030; color: #aaa; }
-.oldleaf-page :focus-visible { outline-color: #b8a58a; }
+.oldleaf-add-button { background: var(--ol-primary); box-shadow: inset 0 0 0 1px var(--ol-primary-border); color: var(--ol-on-primary); }
+.oldleaf-add-button:hover { background: var(--ol-primary-hover); }
+.oldleaf-empty-state { background: var(--ol-surface-2); border-color: var(--ol-border-input); color: var(--ol-muted); }
+.oldleaf-page :focus-visible { outline-color: var(--ol-accent); }
 .oldleaf-featured-layout {
   align-items: center;
   display: grid;
@@ -461,7 +465,7 @@ body { background: #000; color: #f5f3ef; font-family: Inter, Arial, sans-serif; 
 }
 .oldleaf-featured-copy { max-width: 460px; padding: 20px 0; }
 .oldleaf-featured-kicker {
-  color: #a99170;
+  color: var(--ol-accent);
   font-size: 10px;
   font-weight: 500;
   letter-spacing: 0.19em;
@@ -469,14 +473,14 @@ body { background: #000; color: #f5f3ef; font-family: Inter, Arial, sans-serif; 
   text-transform: uppercase;
 }
 .oldleaf-featured-category {
-  color: #aaa;
+  color: var(--ol-muted);
   font-size: 12px;
   letter-spacing: 0.1em;
   margin: 0 0 12px;
   text-transform: uppercase;
 }
 .oldleaf-featured-copy h3 {
-  color: #f5f3ef;
+  color: var(--ol-text);
   font-family: "Libre Caslon Display", Georgia, serif;
   font-size: clamp(48px, 5.5vw, 76px);
   font-weight: 400;
@@ -485,16 +489,17 @@ body { background: #000; color: #f5f3ef; font-family: Inter, Arial, sans-serif; 
   margin: 0 0 14px;
   text-wrap: balance;
 }
-.oldleaf-featured-author { color: #aaa; font-size: 14px; margin: 0 0 24px; }
-.oldleaf-featured-description { color: #c4c4c4; font-size: 15px; line-height: 1.75; margin: 0; max-width: 390px; }
+.oldleaf-featured-author { color: var(--ol-muted); font-size: 14px; margin: 0 0 24px; }
+.oldleaf-featured-description { color: var(--ol-text-2); font-size: 15px; line-height: 1.75; margin: 0; max-width: 390px; }
 .oldleaf-featured-purchase { align-items: center; display: flex; flex-wrap: wrap; gap: 18px; margin-top: 30px; }
-.oldleaf-featured-price { color: #f5f3ef; font-size: 22px; }
+.oldleaf-featured-price { color: var(--ol-text); font-size: 22px; }
 .oldleaf-featured-add {
   align-items: center;
-  background: #f5f3ef;
+  background: var(--ol-primary);
+  box-shadow: inset 0 0 0 1px var(--ol-primary-border);
   border: 0;
   border-radius: 4px;
-  color: #090909;
+  color: var(--ol-on-primary);
   display: inline-flex;
   font-size: 13px;
   font-weight: 500;
@@ -503,17 +508,17 @@ body { background: #000; color: #f5f3ef; font-family: Inter, Arial, sans-serif; 
   padding: 0 16px;
   transition: background 180ms ease, transform 180ms ease;
 }
-.oldleaf-featured-add:hover { background: #dedbd4; transform: translateY(-1px); }
+.oldleaf-featured-add:hover { background: var(--ol-primary-hover); transform: translateY(-1px); }
 .oldleaf-featured-add svg { font-size: 18px; }
 .oldleaf-featured-controls { align-items: center; display: flex; gap: 10px; margin-top: 44px; }
-.oldleaf-featured-controls > span { align-items: center; color: #aaa; display: inline-flex; font-size: 11px; gap: 10px; margin-right: 12px; }
-.oldleaf-featured-controls i { background: #555; height: 1px; width: 28px; }
+.oldleaf-featured-controls > span { align-items: center; color: var(--ol-muted); display: inline-flex; font-size: 11px; gap: 10px; margin-right: 12px; }
+.oldleaf-featured-controls i { background: var(--ol-disabled); height: 1px; width: 28px; }
 .oldleaf-featured-controls button {
   align-items: center;
   background: transparent;
-  border: 1px solid #3d3d3d;
+  border: 1px solid var(--ol-border-strong);
   border-radius: 50%;
-  color: #f5f3ef;
+  color: var(--ol-text);
   display: inline-flex;
   font-size: 20px;
   height: 42px;
@@ -522,8 +527,8 @@ body { background: #000; color: #f5f3ef; font-family: Inter, Arial, sans-serif; 
   transition: background 180ms ease, border-color 180ms ease;
   width: 42px;
 }
-.oldleaf-featured-controls button:hover:not(:disabled) { background: #222; border-color: #999; }
-.oldleaf-featured-controls button:disabled { color: #666; cursor: default; }
+.oldleaf-featured-controls button:hover:not(:disabled) { background: var(--ol-hover-bg); border-color: var(--ol-border-hover); }
+.oldleaf-featured-controls button:disabled { color: var(--ol-disabled); cursor: default; }
 .oldleaf-stack {
   height: min(58vw, 580px);
   min-height: 420px;
@@ -532,8 +537,8 @@ body { background: #000; color: #f5f3ef; font-family: Inter, Arial, sans-serif; 
 }
 .oldleaf-stack-book {
   aspect-ratio: 2 / 3;
-  background: #161616;
-  border: 1px solid rgba(255, 255, 255, 0.17);
+  background: var(--ol-cover-bg);
+  border: 1px solid var(--ol-cover-edge);
   border-radius: 4px;
   box-shadow: 0 25px 55px rgba(0, 0, 0, 0.55);
   display: block;
@@ -541,7 +546,7 @@ body { background: #000; color: #f5f3ef; font-family: Inter, Arial, sans-serif; 
   overflow: hidden;
   position: absolute;
   top: 50%;
-  transition: transform 1150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 600ms ease;
+  transition: transform 1800ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 900ms ease; /* was 1150ms / 600ms */
   will-change: transform;
   width: min(340px, 70%);
 }
@@ -562,3 +567,11 @@ body { background: #000; color: #f5f3ef; font-family: Inter, Arial, sans-serif; 
 @media (prefers-reduced-motion: reduce) {
   .oldleaf-header { animation: none; }
 }
+
+.oldleaf-featured-notice { color: var(--ol-danger-text); margin: 14px 0 0; }
+
+/* Role-aware account menu */
+.oldleaf-account-menu { min-width: 190px; }
+.oldleaf-account-who { border-bottom: 1px solid var(--ol-divider); display: grid; gap: 2px; margin-bottom: 4px; padding: 8px 12px 10px; }
+.oldleaf-account-who span { color: var(--ol-text); overflow-wrap: anywhere; }
+.oldleaf-account-who small { color: var(--ol-accent); }

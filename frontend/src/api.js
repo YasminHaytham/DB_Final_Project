@@ -10,6 +10,12 @@ export async function api(path, options = {}) {
       ...options.headers,
     },
   });
-  if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+  if (!response.ok) {
+    const error = new Error(`Request failed: ${response.status}`);
+    error.status = response.status;
+    try { error.detail = (await response.json()).detail; } catch { /* body is not JSON */ }
+    throw error;
+  }
+  if (response.status === 204) return null;
   return response.json();
 }

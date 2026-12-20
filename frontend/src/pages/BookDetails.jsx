@@ -3,30 +3,37 @@ import { Link, useLocation, useParams } from "react-router-dom";
 import { IoArrowBack, IoAdd } from "react-icons/io5";
 import BookCoverArt from "../components/BookCoverArt.jsx";
 import StoreHeader from "../components/StoreHeader.jsx";
+import { addToCart as addBookToCart, cartErrorMessage } from "../cart.js";
 import { BOOKS } from "../data/books.js";
+import usePageTitle from "../usePageTitle.js";
 import "./BookDetails.css";
 
 export default function BookDetails() {
   const { bookId } = useParams();
   const location = useLocation();
   const book = BOOKS.find((item) => item.id === bookId);
+  usePageTitle(book?.title);
   const [cartCount, setCartCount] = useState(() => Number(localStorage.getItem("cart_count") || 0));
   const [added, setAdded] = useState(false);
+  const [cartError, setCartError] = useState("");
   const [turning, setTurning] = useState(() => Boolean(location.state?.heroBookFlip));
 
   useEffect(() => {
     if (!turning) return undefined;
-    const timer = window.setTimeout(() => setTurning(false), 1400);
+    // The last sheet starts 920ms in and runs 1560ms (see BookDetails.css), so the overlay stays up until ~2.5s.
+    const quick = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const timer = window.setTimeout(() => setTurning(false), quick ? 50 : 2600);
     return () => window.clearTimeout(timer);
   }, [turning]);
 
-  const addToCart = () => {
-    setCartCount((count) => {
-      const next = count + 1;
-      localStorage.setItem("cart_count", String(next));
-      return next;
-    });
-    setAdded(true);
+  const addToCart = async () => {
+    setCartError("");
+    try {
+      setCartCount((await addBookToCart(book)).count);
+      setAdded(true);
+    } catch (error) {
+      setCartError(cartErrorMessage(error));
+    }
   };
 
   return (
@@ -54,6 +61,7 @@ export default function BookDetails() {
               <button className="oldleaf-details-add button-sm" type="button" onClick={addToCart}>
                 <IoAdd aria-hidden="true" /> {added ? "Added to cart" : "Add to cart"}
               </button>
+              {cartError && <p className="oldleaf-details-notice body-6" role="alert">{cartError}</p>}
               <dl className="oldleaf-book-facts">
                 <div><dt>ISBN</dt><dd>{book.isbn}</dd></div>
                 <div><dt>Title</dt><dd>{book.title}</dd></div>
