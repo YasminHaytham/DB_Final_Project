@@ -318,3 +318,7 @@ function ReportsView() {
 export default function Reports() {
   return <RequireSession role="admin"><ReportsView /></RequireSession>;
 }
+// The reports screen is for admins only. For the total sales, the admin picks a start and an end date,
+//  and the screen shows the number of books sold and the total price in that period (GET /reports/sales). 
+// The top 5 customers of the last 3 months are shown automatically, ranked by total purchases (GET /reports/top-customers).
+//  For the top selling books, the admin chooses a category and the screen shows the 3 books with the most copies sold in it (GET /reports/top-books).

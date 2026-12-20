@@ -71,3 +71,10 @@ export default function Login() {
     </main>
   );
 }
+
+//logic : The user enters a username and password.
+//  The screen sends them to POST /auth/login.
+//  If the server accepts them, the token and the user's role
+// are saved and the user goes to the home page. If not,
+//  the server's error message is shown and the user stays
+//  on the page.

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useAuth } from "../AuthContext.jsx";
 import { IoArrowBack, IoAdd } from "react-icons/io5";
 import BookCoverArt from "../components/BookCoverArt.jsx";
 import StoreHeader from "../components/StoreHeader.jsx";
@@ -48,7 +49,9 @@ export default function BookDetails() {
         <Link className="oldleaf-back-link body-6" to="/">
           <IoArrowBack aria-hidden="true" /> Back to the shelves
         </Link>
-        {book ? (
+        {loading ? (
+          <p className="body-6">Loading...</p>
+        ) : book ? (
           <article className={turning ? "oldleaf-details-card oldleaf-details-enter" : "oldleaf-details-card"}>
             <div className="oldleaf-details-cover oldleaf-book-cover">
               <BookCoverArt book={book} />
@@ -85,3 +88,10 @@ export default function BookDetails() {
     </main>
   );
 }
+
+// When a logged-in customer presses "Add to cart" on the search or details screen,
+//  the screen sends the book's ISBN to POST /cart/items.
+//  The server adds one copy to the customer's cart, or increases the quantity
+//  if the book is already there, and the cart icon count goes up. If the user isn't logged
+//  in they are sent to the login screen.
+//  If the server refuses, its message is shown.

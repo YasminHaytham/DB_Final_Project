@@ -107,3 +107,8 @@ function PastOrdersView() {
 export default function PastOrders() {
   return <RequireSession role="customer"><PastOrdersView /></RequireSession>;
 }
+
+// The past orders screen loads the customer's orders from GET /orders.
+//  The table shows each order's number and date, and for each book in it the ISBN,
+//  title, quantity and the price paid, together with the total price of the order.
+//  The newest orders are shown first.

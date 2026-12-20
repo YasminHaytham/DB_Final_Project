@@ -206,3 +206,8 @@ function CheckoutView() {
 export default function Checkout() {
   return <RequireSession role="customer"><CheckoutView /></RequireSession>;
 }
+
+// The customer enters a credit card number and its expiry date and presses Pay. The screen sends them to POST /checkout.
+//  The server checks the card information, creates the order, deducts the purchased quantities from the stock and empties 
+// the cart in one transaction. If it succeeds, the screen shows the order number and a link to the past orders.
+//  If the card is invalid, the server's message is shown and nothing is changed.

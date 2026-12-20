@@ -95,3 +95,11 @@ export default function Signup() {
     </main>
   );
 }
+
+//logic: The new customer fills in username, 
+// password, first name, last name, e-mail, 
+// phone number and shipping address. All fields are required.
+//  The screen sends them to POST /auth/signup. 
+// On success the user is sent to the login page. 
+// If the username or e-mail already exists, 
+// the server's message is shown and the user stays on the page.

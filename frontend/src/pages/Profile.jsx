@@ -182,3 +182,10 @@ function ProfileView() {
 export default function Profile() {
   return <RequireSession role="customer"><ProfileView /></RequireSession>;
 }
+// logic : When the screen opens,
+//  it loads the customer's information from GET /profile and fills the boxes.
+//  The customer can change the first name, last name, e-mail, 
+// phone number and shipping address, and press "Save information",
+//  which sends them to PATCH /profile. A separate form lets the customer 
+// change the password by entering the current and the new password, which are sent to PATCH /profile/password.
+//  A green message shows success, and a red message shows the server's error
