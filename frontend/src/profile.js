@@ -5,7 +5,7 @@
 // email (first/last name, username, phone, shipping address) are sent and read alongside them; a
 // server that doesn't know them simply won't return them.
 import { api } from "./api.js";
-import { isMissing, notReady } from "./orders.js";
+import { notReady } from "./orders.js";
 
 const first = (...values) => values.find((value) => value != null && value !== "");
 
@@ -41,19 +41,12 @@ export async function saveProfile(changes, next) {
     body.first_name = next.firstName;
     body.last_name = next.lastName;
   }
-  if ("username" in changes) body.username = next.username;
   if ("email" in changes) body.email = next.email;
   if ("phone" in changes) body.phone = next.phone;
   if ("address" in changes) body.shipping_address = next.address;
-  const options = (method) => ({ method, body: JSON.stringify(body) });
-  try {
-    return await api("/profile", options("PATCH"));
-  } catch (error) {
-    if (!isMissing(error)) throw error;
-    return api("/profile", options("PUT"));
-  }
+  return normalizeProfile(await api("/profile", { method: "PATCH", body }));
 }
 
 export function changePassword(currentPassword, newPassword) {
-  return api("/profile/password", { method: "PATCH", body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }) });
+  return api("/profile/password", { method: "PATCH", body: { current_password: currentPassword, new_password: newPassword } });
 }

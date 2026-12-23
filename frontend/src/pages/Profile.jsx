@@ -12,7 +12,7 @@ import { validateIdentity, validateNewPassword } from "../validation.js";
 import "./Auth.css";
 import "./Orders.css";
 
-const FIELDS = ["firstName", "lastName", "username", "phone", "email", "address"];
+const FIELDS = ["firstName", "lastName", "phone", "email", "address"];
 const NO_PASSWORD = { current: "", password: "", confirm: "" };
 
 function ProfileView() {
@@ -150,9 +150,9 @@ function ProfileView() {
               <h2 id="details-heading" className="oldleaf-orders-subtitle">Personal information</h2>
               {note(message)}
               <form className="oldleaf-form oldleaf-form-grid" onSubmit={submitDetails} noValidate>
+                <p className="body-6">Username: {saved.username}</p>
                 <AuthField {...bind("firstName")} label="First name" autoComplete="given-name" />
                 <AuthField {...bind("lastName")} label="Last name" autoComplete="family-name" />
-                <AuthField {...bind("username")} label="Username" autoComplete="username" />
                 <AuthField {...bind("phone")} label="Phone number" type="tel" autoComplete="tel" />
                 <div className="oldleaf-form-full"><AuthField {...bind("email")} label="Email address" type="email" autoComplete="email" /></div>
                 <div className="oldleaf-form-full"><AuthField {...bind("address")} label="Shipping address" multiline autoComplete="street-address" /></div>

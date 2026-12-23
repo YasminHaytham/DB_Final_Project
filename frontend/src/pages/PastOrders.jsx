@@ -35,7 +35,7 @@ function OrderCard({ order }) {
             {order.books.map((line, index) => (
               <tr key={line.bookId ?? index}>
                 <td>
-                  <Link className="oldleaf-orders-booklink body-6" to={"/books/" + line.bookId}>{line.title}</Link>
+                <Link className="oldleaf-orders-booklink body-6" to={"/books/" + line.isbn}>{line.title}</Link>
                   {line.isbn && <span className="oldleaf-orders-isbn caption-5">ISBN {line.isbn}</span>}
                 </td>
                 <td className="body-6 oldleaf-orders-num">{line.quantity}</td>

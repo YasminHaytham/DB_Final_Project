@@ -1,5 +1,4 @@
 import { BrowserRouter, Route, Routes } from "react-router-dom";
-import ProtectedRoute from "./ProtectedRoute.jsx";
 import Login from "./pages/Login.jsx";
 import Signup from "./pages/Signup.jsx";
 import Profile from "./pages/Profile.jsx";
@@ -25,16 +24,16 @@ export default function App() {
         <Route path="/signup" element={<Signup />} />
 
         {/* logged-in users only */}
-        <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
-        <Route path="/orders" element={<ProtectedRoute><PastOrders /></ProtectedRoute>} />
-        <Route path="/cart" element={<ProtectedRoute><Cart /></ProtectedRoute>} />
-        <Route path="/checkout" element={<ProtectedRoute><Checkout /></ProtectedRoute>} />
+        <Route path="/profile" element={<Profile />} />
+        <Route path="/orders" element={<PastOrders />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/checkout" element={<Checkout />} />
 
         {/* admin only */}
-        <Route path="/admin/books/add" element={<ProtectedRoute adminOnly><AddBook /></ProtectedRoute>} />
-        <Route path="/admin/books/modify" element={<ProtectedRoute adminOnly><ModifyBook /></ProtectedRoute>} />
-        <Route path="/admin/orders" element={<ProtectedRoute adminOnly><PendingOrders /></ProtectedRoute>} />
-        <Route path="/reports" element={<ProtectedRoute adminOnly><Reports /></ProtectedRoute>} />
+        <Route path="/admin/books/add" element={<AddBook />} />
+        <Route path="/admin/books/modify" element={<ModifyBook />} />
+        <Route path="/admin/orders" element={<PendingOrders />} />
+        <Route path="/reports" element={<Reports />} />
       </Routes>
     </BrowserRouter>
   );

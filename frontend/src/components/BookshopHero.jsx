@@ -112,9 +112,6 @@ function makePageTexture(theme) {
 
 export default function BookshopHero({
   onSelectBook,
-  categories = [],
-  activeCategory = "All books",
-  onSelectCategory,
 }) {
   const canvasRef = useRef(null);
   const onSelectBookRef = useRef(onSelectBook);
@@ -420,25 +417,10 @@ export default function BookshopHero({
     };
   }, []);
 
-  const categoriesList = ["All books", ...categories];
-
   return (
     <section className="oldleaf-hero" aria-labelledby="oldleaf-hero-title">
-      <h1 id="oldleaf-hero-title" className="oldleaf-hero-title">Fantacy</h1>
+      <h1 id="oldleaf-hero-title" className="oldleaf-hero-title">Old Leaf</h1>
       <p className="oldleaf-hero-copy">Independent bookshop</p>
-      <nav className="oldleaf-hero-categories" aria-label="Browse book categories">
-        {categoriesList.map((category) => (
-          <button
-            className={category === activeCategory ? "active" : ""}
-            key={category}
-            type="button"
-            aria-pressed={category === activeCategory}
-            onClick={() => onSelectCategory?.(category)}
-          >
-            {category}
-          </button>
-        ))}
-      </nav>
       {webglSupported ? (
         <canvas ref={canvasRef} className="oldleaf-hero-canvas" aria-hidden="true" />
       ) : (

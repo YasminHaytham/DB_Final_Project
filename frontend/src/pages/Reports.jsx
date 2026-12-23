@@ -5,7 +5,7 @@ import ScrollRegion from "../components/ScrollRegion.jsx";
 import LoadingRows from "../components/LoadingRows.jsx";
 import RequireSession from "../components/RequireSession.jsx";
 import StoreHeader from "../components/StoreHeader.jsx";
-import { CATEGORIES, fetchBookOrderCount, fetchSalesReport, fetchTopBooks, fetchTopCustomers, normalizeIsbn, searchBooks } from "../admin.js";
+import { CATEGORIES, fetchBookOrderCount, fetchPendingPublisherOrders, fetchSalesReport, fetchTopBooks, fetchTopCustomers, normalizeIsbn, searchBooks } from "../admin.js";
 import { formatMoney } from "../cart.js";
 import { formatDate, listPendingOrders, requestErrorMessage } from "../orders.js";
 import usePageTitle from "../usePageTitle.js";
@@ -229,7 +229,7 @@ function BookOrdersPanel({ active }) {
 
 // ---- 6e. Pending publisher orders ----
 function PendingPanel({ active }) {
-  const [state, run] = useReport(listPendingOrders);
+  const [state, run] = useReport(fetchPendingPublisherOrders);
   useAutoRun(active, state, run);
   return (
     <Panel id="pending" title="Pending publisher orders" description="Replenishment orders that haven’t been confirmed yet." active={active}>

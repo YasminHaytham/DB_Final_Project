@@ -63,7 +63,7 @@ def checkout (body: CheckoutRequest, user=Depends(current_user)):
             cur.callproc("checkout", (user["user_id"], body.card_number, expiry, 0))
             cur.execute( "SELECT @_checkout_3 AS order_id")
             order_id = cur.fetchone()["order_id"]
-        except pymysql.err.operationalerror as e:
+        except pymysql.err.OperationalError as e:
             msg = e.args[1]
             if "stock" in msg.lower():
                 raise HTTPException(status_code=409, detail=msg)

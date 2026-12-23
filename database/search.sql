@@ -32,3 +32,22 @@ GROUP BY
     p.name;
 
 -- queries
+SELECT *
+FROM book_search_view
+WHERE title LIKE '%Clean Code%';
+
+SELECT *
+FROM book_search_view
+WHERE publisher_name LIKE '%Publisher Name%';
+
+SELECT *
+FROM book_search_view
+WHERE ISBN = '9780132350884';
+
+SELECT *
+FROM book_search_view
+WHERE category = 'Science';
+
+SELECT *
+FROM book_search_view
+WHERE authors LIKE '%Robert Martin%';

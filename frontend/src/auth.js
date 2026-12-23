@@ -72,8 +72,8 @@ export function dropExpiredSession() {
 }
 
 export async function login(identifier, password) {
-  // API.md names the field "email"; the Part 2 spec also has usernames, so either is accepted in the box.
-  const data = await api("/auth/login", { method: "POST", body: JSON.stringify({ email: identifier, password }) });
+  // The backend authenticates with the account username.
+  const data = await api("/auth/login", { method: "POST", body: { username: identifier, password } });
   const token = data?.access_token ?? data?.token;
   if (!token) throw Object.assign(new Error("Login response had no token"), { code: "no_token" });
 

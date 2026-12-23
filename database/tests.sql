@@ -1,1 +1,0 @@
--- Bookstore database checks

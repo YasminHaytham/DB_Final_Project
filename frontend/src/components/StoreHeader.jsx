@@ -51,10 +51,10 @@ export default function StoreHeader({ cartCount = 0 }) {
 
   return (
     <header className="oldleaf-header">
-      <Link className="oldleaf-brand" to="/" aria-label="Fantacy Bookshop home">
+      <Link className="oldleaf-brand" to="/" aria-label="Old Leaf Bookshop home">
         <LeafMark className="oldleaf-logo" />
         <span className="oldleaf-brand-copy">
-         <span className="title-1">Fantacy</span>
+          <span className="title-1">Old Leaf</span>
           <small>independent bookshop</small>
         </span>
       </Link>
@@ -66,51 +66,46 @@ export default function StoreHeader({ cartCount = 0 }) {
             <span className="oldleaf-cart-count caption-3" aria-hidden="true">{cartCount}</span>
           </button>
         )}
-        <div className="oldleaf-account" ref={accountRef}>
-          <button
-            className="oldleaf-account-button"
-            type="button"
-            aria-label={signedIn ? "Account menu, signed in as " + (isAdmin ? "administrator" : "customer") : "Account menu"}
-            aria-expanded={accountOpen}
-            aria-haspopup="menu"
-            onClick={() => setAccountOpen((open) => !open)}
-          >
-            <IoPerson aria-hidden="true" />
-          </button>
-          {accountOpen && (
-            <div className="oldleaf-account-menu" role="menu" aria-label="Account options">
-              {signedIn ? (
-                <>
-                  <div className="oldleaf-account-who">
-                    {displayName(user) && <span className="body-6">{displayName(user)}</span>}
-                    <small className="caption-5">{isAdmin ? "Administrator" : "Customer"}</small>
-                  </div>
-                  {menuLink("/search", "Search books")}
-                  {isAdmin ? (
-                    <>
-                      {menuLink("/admin/books/add", "Add a book")}
-                      {menuLink("/admin/books/modify", "Modify books")}
-                      {menuLink("/admin/orders", "Pending orders")}
-                      {menuLink("/reports", "Reports")}
-                    </>
-                  ) : (
-                    <>
-                      {menuLink("/cart", "Cart")}
-                      {menuLink("/orders", "Past orders")}
-                      {menuLink("/profile", "Profile")}
-                    </>
-                  )}
-                  <button className="body-6" role="menuitem" type="button" onClick={logOut}>Log out</button>
-                </>
-              ) : (
-                <>
-                  {menuLink("/login", "Log in")}
-                  {menuLink("/signup", "Sign up")}
-                </>
-              )}
-            </div>
-          )}
-        </div>
+        {signedIn ? (
+          <div className="oldleaf-account" ref={accountRef}>
+            <button
+              className="oldleaf-account-button"
+              type="button"
+              aria-label={"Account menu, signed in as " + (isAdmin ? "administrator" : "customer")}
+              aria-expanded={accountOpen}
+              aria-haspopup="menu"
+              onClick={() => setAccountOpen((open) => !open)}
+            >
+              <IoPerson aria-hidden="true" />
+            </button>
+            {accountOpen && (
+              <div className="oldleaf-account-menu" role="menu" aria-label="Account options">
+                <div className="oldleaf-account-who">
+                  {displayName(user) && <span className="body-6">{displayName(user)}</span>}
+                  <small className="caption-5">{isAdmin ? "Administrator" : "Customer"}</small>
+                </div>
+                {menuLink("/search", "Search books")}
+                {isAdmin ? (
+                  <>
+                    {menuLink("/admin/books/add", "Add a book")}
+                    {menuLink("/admin/books/modify", "Modify books")}
+                    {menuLink("/admin/orders", "Pending orders")}
+                    {menuLink("/reports", "Reports")}
+                  </>
+                ) : (
+                  <>
+                    {menuLink("/cart", "Cart")}
+                    {menuLink("/orders", "Past orders")}
+                    {menuLink("/profile", "Profile")}
+                  </>
+                )}
+                <button className="body-6" role="menuitem" type="button" onClick={logOut}>Log out</button>
+              </div>
+            )}
+          </div>
+        ) : (
+          <Link className="oldleaf-button button-sm oldleaf-navbar-login" to="/login">Log in</Link>
+        )}
       </div>
     </header>
   );

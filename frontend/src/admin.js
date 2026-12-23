@@ -16,9 +16,8 @@ import { isMissing, notReady } from "./orders.js";
 
 export { CATEGORIES };
 
-const ADD_BOOK_PATHS = ["/admin/books", "/books"];
-const bookPaths = (id) => [`/admin/books/${id}`, `/books/${id}`];
-const PUBLISHER_PATHS = ["/admin/publishers", "/publishers"];
+const ADD_BOOK_PATHS = ["/admin/books"];
+const bookPaths = (id) => [`/admin/books/${id}`];
 
 const num = (value) => {
   const parsed = Number(value);
@@ -72,12 +71,7 @@ export async function searchBooks(filters) {
 }
 
 export async function listPublishers() {
-  try {
-    const rows = rowsOf(await tryEach(PUBLISHER_PATHS.map((path) => ({ path }))));
-    return rows.map((row) => (typeof row === "string" ? row : first(row.name, row.publisher_name))).filter(Boolean);
-  } catch {
-    return []; // optional: the field still works as free text
-  }
+  return [];
 }
 
 export function addBook(fields) {
@@ -92,9 +86,9 @@ export function updateBook(book, changes) {
 // ---- reports ----
 
 export async function fetchSalesReport({ start, end }) {
-  const data = await api("/reports/sales?" + new URLSearchParams({ start, end }));
-  const books = num(first(data?.total_books, data?.books_sold, data?.total_books_sold, data?.total_quantity));
-  const total = num(first(data?.total_price, data?.total_sales, data?.total_amount, data?.total_revenue));
+  const data = await api("/reports/sales?" + new URLSearchParams({ start_date: start, end_date: end }));
+  const books = num(data?.number_of_books_sold);
+  const total = num(data?.total_sales);
   if (books == null && total == null) throw notReady();
   return { books: books ?? 0, total: total ?? 0 };
 }
@@ -104,7 +98,7 @@ export async function fetchTopCustomers() {
     id: first(row.customer_id, row.id, row.username),
     name: first(row.name, row.customer_name, [row.first_name, row.last_name].filter(Boolean).join(" "), row.username, "Customer"),
     email: first(row.email, ""),
-    total: num(first(row.total_purchases, row.total_spent, row.total_amount, row.total)),
+    total: num(first(row.total_purchase, row.total_purchases, row.total_spent, row.total_amount, row.total)),
   }));
 }
 
@@ -117,8 +111,17 @@ export async function fetchTopBooks(category) {
   }));
 }
 
+export async function fetchPendingPublisherOrders() {
+  return rowsOf(await api("/reports/pending-publisher-orders")).map((row) => ({
+    id: row.order_id,
+    isbn: row.isbn,
+    quantity: num(row.quantity),
+    createdAt: row.order_date,
+  }));
+}
+
 export async function fetchBookOrderCount(isbn) {
-  const data = await api("/reports/book-orders?" + new URLSearchParams({ isbn }));
+  const data = await api("/reports/publisher-orders/count?" + new URLSearchParams({ isbn }));
   const count = num(first(data?.times_ordered, data?.order_count, data?.total_orders, data?.count));
   if (count == null) throw notReady();
   return { count, title: first(data?.title, "") };

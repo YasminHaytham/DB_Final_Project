@@ -1,15 +1,9 @@
 // Order endpoints used by Checkout, Past Orders and the admin Pending Orders page.
 //
-// Documented in backend/API.md: POST /checkout, GET /orders.
-// NOT documented (backend/routers/admin.py and reports.py are empty stubs): publisher-order endpoints.
-// The paths for those are listed in the two arrays below so they can be changed in one place.
+// API helpers for checkout, customer history, and publisher orders.
 import { api } from "./api.js";
 
-const PENDING_LIST_PATHS = ["/admin/orders?status=pending", "/reports/pending-orders"];
-const confirmAttempts = (id) => [
-  { path: `/admin/orders/${id}/confirm`, options: { method: "POST" } },
-  { path: `/admin/orders/${id}`, options: { method: "PATCH", body: JSON.stringify({ status: "Confirmed" }) } },
-];
+const PENDING_LIST_PATHS = ["/admin/publisher-orders?status=Pending"];
 
 const num = (value) => {
   const parsed = Number(value);
@@ -53,8 +47,8 @@ function normalizeLine(line) {
   const quantity = num(line.quantity) ?? 1;
   const unitPrice = num(line.unit_price);
   return {
-    bookId: line.book_id,
-    title: line.title ?? line.name ?? `Book #${line.book_id}`,
+    bookId: line.isbn ?? line.book_id,
+    title: line.title ?? line.name ?? `Book ${line.isbn ?? line.book_id}`,
     isbn: realIsbn(line.isbn),
     quantity,
     unitPrice,
@@ -72,7 +66,7 @@ export function normalizeReceipt(data) {
 }
 
 export async function listOrders() {
-  const data = await api("/orders");
+  const data = await api("/orders/past_orders");
   if (!Array.isArray(data?.items)) throw notReady(); // placeholder router answers {"status": "todo"}
   return data.items.map(normalizeReceipt);
 }
@@ -90,12 +84,13 @@ function normalizePending(order) {
   };
 }
 
-export async function listPendingOrders() {
-  for (const path of PENDING_LIST_PATHS) {
+export async function listPendingOrders(status = "Pending") {
+  for (const basePath of PENDING_LIST_PATHS) {
+    const path = basePath.replace("status=Pending", "status=" + encodeURIComponent(status));
     try {
       const data = await api(path);
       const rows = Array.isArray(data?.items) ? data.items : Array.isArray(data) ? data : null;
-      if (rows) return rows.map(normalizePending).filter((order) => String(order.status).toLowerCase() !== "confirmed");
+      if (rows) return rows.map(normalizePending);
     } catch (error) {
       if (!isMissing(error)) throw error;
     }
@@ -105,14 +100,9 @@ export async function listPendingOrders() {
 
 // Confirming moves the order to "Confirmed"; the database adds the ordered quantity to the book's stock.
 export async function confirmOrder(id) {
-  let last = notReady();
-  for (const { path, options } of confirmAttempts(id)) {
-    try {
-      return await api(path, options);
-    } catch (error) {
-      if (!isMissing(error)) throw error;
-      last = error;
-    }
-  }
-  throw last;
+  return api(`/admin/publisher-orders/${id}/confirm`, { method: "PATCH" });
+}
+
+export function createPublisherOrder(isbn, quantity) {
+  return api("/admin/publisher-orders", { method: "POST", body: { isbn, quantity } });
 }

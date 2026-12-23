@@ -60,7 +60,7 @@ export default function Login() {
           {formError && <p className="oldleaf-alert body-6" role="alert">{formError}</p>}
 
           <form className="oldleaf-form" onSubmit={submit} noValidate>
-            <AuthField id="login-identifier" label="Email or username" autoComplete="username" value={identifier} error={errors.identifier} onChange={(event) => setIdentifier(event.target.value)} />
+            <AuthField id="login-identifier" label="Username" autoComplete="username" value={identifier} error={errors.identifier} onChange={(event) => setIdentifier(event.target.value)} />
             <AuthField id="login-password" label="Password" type="password" reveal autoComplete="current-password" value={password} error={errors.password} onChange={(event) => setPassword(event.target.value)} />
             <button className="oldleaf-button oldleaf-button-block button-sm" type="submit" disabled={loading}>{loading ? "Logging in…" : "Log in"}</button>
           </form>

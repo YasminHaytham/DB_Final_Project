@@ -1,7 +1,7 @@
 // Cart store used by the Cart, Search and BookDetails pages.
 //
 // Signed-in customers use the server cart described in backend/API.md
-// (GET /cart, POST /cart/items, DELETE /cart/items/{book_id}).
+// (GET /cart, POST /cart/items, DELETE /cart/items/{isbn}).
 // When there is no session, or the cart endpoints are not implemented yet
 // (the router currently returns {"status": "todo"}), the cart is kept in
 // localStorage so the UI keeps working. Either way `cart_count`, which the
@@ -26,7 +26,7 @@ function parsePrice(value) {
   return match ? Number(match[0]) : null;
 }
 
-const findBook = (id) => BOOKS.find((book) => Number(book.id) === Number(id)) ?? null;
+const findBook = (id) => BOOKS.find((book) => book.isbn === id || String(book.id) === String(id)) ?? null;
 
 export function cartErrorMessage(error) {
   if (error?.status === 409) return "There aren’t enough copies in stock for that quantity.";
@@ -41,7 +41,7 @@ export function cartErrorMessage(error) {
 function readLocal() {
   try {
     const raw = JSON.parse(localStorage.getItem(ITEMS_KEY) || "[]");
-    return Array.isArray(raw) ? raw.filter((i) => Number.isInteger(i?.book_id) && i.quantity > 0) : [];
+    return Array.isArray(raw) ? raw.filter((i) => (i?.isbn || Number.isInteger(i?.book_id)) && i.quantity > 0) : [];
   } catch {
     return [];
   }
@@ -60,11 +60,12 @@ function finish(items, source, serverTotal) {
 }
 
 function localView() {
-  const items = readLocal().map(({ book_id, quantity }) => {
-    const book = findBook(book_id);
+  const items = readLocal().map(({ book_id, isbn, quantity, book: savedBook }) => {
+    const book = savedBook ?? findBook(isbn ?? book_id);
     const unit_price = book ? parsePrice(book.sellingPrice) : null;
     return {
       book_id,
+      isbn: isbn ?? book?.isbn,
       title: book?.title ?? `Book #${book_id}`,
       authors: book?.authors ?? [],
       quantity,
@@ -79,9 +80,10 @@ function localView() {
 
 function apiView(data) {
   const items = data.items.map((item) => {
-    const book = findBook(item.book_id);
+    const book = findBook(item.isbn);
     return {
-      book_id: item.book_id,
+      isbn: item.isbn,
+      book_id: item.isbn,
       title: item.title,
       authors: book?.authors ?? [],
       quantity: item.quantity,
@@ -124,17 +126,18 @@ async function usingApi() {
 
 export async function addToCart(book, quantity = 1) {
   const book_id = Number(book.id);
+  const isbn = book.isbn;
   if (await usingApi()) {
-    return apiView(await api("/cart/items", { method: "POST", body: JSON.stringify({ book_id, quantity }) }));
+    return apiView(await api("/cart/items", { method: "POST", body: { isbn, quantity } }));
   }
   const items = readLocal();
-  const existing = items.find((item) => item.book_id === book_id);
+  const existing = items.find((item) => item.isbn === isbn || item.book_id === book_id);
   const next = (existing?.quantity ?? 0) + quantity;
   if (book.quantityAvailable != null && next > book.quantityAvailable) {
     throw Object.assign(new Error("There aren’t enough copies in stock for that quantity."), { code: "stock" });
   }
   if (existing) existing.quantity = next;
-  else items.push({ book_id, quantity });
+  else items.push({ isbn, book_id, quantity, book });
   writeLocal(items);
   return localView();
 }
@@ -144,15 +147,15 @@ export async function setQuantity(item, quantity) {
   if (await usingApi()) {
     const diff = target - item.quantity;
     if (diff > 0) {
-      return apiView(await api("/cart/items", { method: "POST", body: JSON.stringify({ book_id: item.book_id, quantity: diff }) }));
+      return apiView(await api("/cart/items", { method: "POST", body: { isbn: item.isbn ?? item.book_id, quantity: diff } }));
     }
     if (diff < 0) {
       // API.md has no "set quantity" endpoint: POST only adds, so lower a quantity by re-adding.
-      await api(`/cart/items/${item.book_id}`, { method: "DELETE" });
+      await api(`/cart/items/${encodeURIComponent(item.isbn ?? item.book_id)}`, { method: "DELETE" });
       try {
-        return apiView(await api("/cart/items", { method: "POST", body: JSON.stringify({ book_id: item.book_id, quantity: target }) }));
+        return apiView(await api("/cart/items", { method: "POST", body: { isbn: item.isbn ?? item.book_id, quantity: target } }));
       } catch (error) {
-        await api("/cart/items", { method: "POST", body: JSON.stringify({ book_id: item.book_id, quantity: item.quantity }) }).catch(() => {});
+        await api("/cart/items", { method: "POST", body: { isbn: item.isbn ?? item.book_id, quantity: item.quantity } }).catch(() => {});
         throw error;
       }
     }
@@ -161,16 +164,16 @@ export async function setQuantity(item, quantity) {
   if (item.max != null && target > item.max) {
     throw Object.assign(new Error(`Only ${item.max} in stock.`), { code: "stock" });
   }
-  writeLocal(readLocal().map((entry) => (entry.book_id === item.book_id ? { ...entry, quantity: target } : entry)));
+  writeLocal(readLocal().map((entry) => ((entry.isbn ?? entry.book_id) === (item.isbn ?? item.book_id) ? { ...entry, quantity: target } : entry)));
   return localView();
 }
 
 export async function removeFromCart(item) {
   if (await usingApi()) {
-    await api(`/cart/items/${item.book_id}`, { method: "DELETE" });
+    await api(`/cart/items/${encodeURIComponent(item.isbn ?? item.book_id)}`, { method: "DELETE" });
     return loadCart();
   }
-  writeLocal(readLocal().filter((entry) => entry.book_id !== item.book_id));
+  writeLocal(readLocal().filter((entry) => (entry.isbn ?? entry.book_id) !== (item.isbn ?? item.book_id)));
   return localView();
 }
 
@@ -179,9 +182,10 @@ export async function removeFromCart(item) {
 export async function mergeGuestCart() {
   const guest = readLocal();
   if (guest.length === 0 || !(await usingApi())) return;
-  for (const { book_id, quantity } of guest) {
+  for (const { book_id, isbn, quantity } of guest) {
     try {
-      await api("/cart/items", { method: "POST", body: JSON.stringify({ book_id, quantity }) });
+      const bookIsbn = isbn ?? findBook(book_id)?.isbn;
+      if (bookIsbn) await api("/cart/items", { method: "POST", body: { isbn: bookIsbn, quantity } });
     } catch { /* skip books the server rejects (stock, missing) */ }
   }
   writeLocal([]);

@@ -192,6 +192,7 @@ button { cursor: pointer; }
   padding: 0 12px;
 }
 
+
 .oldleaf-search svg {
   fill: none;
   flex: 0 0 auto;
@@ -210,6 +211,12 @@ button { cursor: pointer; }
   outline: 0;
   width: 100%;
 }
+.oldleaf-search:has(input:focus-visible) {
+  border-color: var(--ol-accent);
+  outline: 3px solid var(--ol-accent);
+  outline-offset: 2px;
+}
+.oldleaf-search input:focus-visible { outline: none; }
 
 .oldleaf-search input::placeholder { color: #716c62; }
 

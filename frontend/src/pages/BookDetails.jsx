@@ -6,13 +6,24 @@ import BookCoverArt from "../components/BookCoverArt.jsx";
 import StoreHeader from "../components/StoreHeader.jsx";
 import { addToCart as addBookToCart, cartErrorMessage } from "../cart.js";
 import { BOOKS } from "../data/books.js";
+import { api } from "../api.js";
+import { toBook } from "../toBook.js";
 import usePageTitle from "../usePageTitle.js";
 import "./BookDetails.css";
 
 export default function BookDetails() {
   const { bookId } = useParams();
   const location = useLocation();
-  const book = BOOKS.find((item) => item.id === bookId);
+  const [book, setBook] = useState(() => BOOKS.find((item) => item.id === bookId) ?? null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    api("/books/search?" + new URLSearchParams({ isbn: bookId }))
+      .then((data) => { if (active) setBook(data.items[0] ? toBook(data.items[0]) : null); })
+      .catch(() => { if (active) setBook(null); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, [bookId]);
   usePageTitle(book?.title);
   const [cartCount, setCartCount] = useState(() => Number(localStorage.getItem("cart_count") || 0));
   const [added, setAdded] = useState(false);

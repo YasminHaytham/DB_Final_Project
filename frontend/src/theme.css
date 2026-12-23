@@ -170,13 +170,6 @@
 :root[data-theme="light"] .oldleaf-logo { fill: var(--ink-forest); }
 :root[data-theme="light"] :is(.oldleaf-cart-button, .oldleaf-account-button):hover { color: var(--accent-terracotta); } /* icons only need 3:1 */
 :root[data-theme="light"] .oldleaf-cart-count { background: var(--ink-forest); color: var(--bg-cream); }
-:root[data-theme="light"] .oldleaf-hero-categories button:is(:hover, .active) {
-  color: var(--ol-accent);
-  text-decoration: underline;
-  text-decoration-color: var(--accent-terracotta);
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.4em;
-}
 :root[data-theme="light"] .oldleaf-account-menu :is(a, button):hover { color: var(--ol-accent); }
 
 /* Catalog category pills: sage when active, with a terracotta ring; terracotta ring on hover */

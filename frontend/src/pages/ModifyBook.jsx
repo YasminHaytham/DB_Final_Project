@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import AuthField from "../components/AuthField.jsx";
-import AuthorsField from "../components/AuthorsField.jsx";
 import ScrollRegion from "../components/ScrollRegion.jsx";
 import RequireSession from "../components/RequireSession.jsx";
 import StoreHeader from "../components/StoreHeader.jsx";
@@ -15,7 +14,7 @@ import "./Orders.css";
 import "./Admin.css";
 
 const EMPTY_FILTERS = { isbn: "", title: "", author: "", publisher: "", category: "" };
-const SERVER_FIELDS = { publication_year: "year", unit_price: "price" };
+const SERVER_FIELDS = { publication_year: "year", unit_price: "price", quantity: "quantity" };
 const whole = (value) => /^\d+$/.test(String(value).trim());
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
@@ -118,23 +117,18 @@ function ModifyBookView() {
   const saveDetails = async (event) => {
     event.preventDefault();
     const found = {};
-    const authors = [...new Set(editor.authors.map((author) => author.trim()).filter(Boolean))];
     if (!editor.title.trim()) found.title = "Enter the title.";
-    if (authors.length === 0) found.authors = "Add at least one author.";
-    if (!editor.publisher.trim()) found.publisher = "Enter the publisher.";
     if (editor.year.trim() && (!whole(editor.year) || Number(editor.year) < 1000 || Number(editor.year) > new Date().getFullYear() + 1)) found.year = "Enter a four-digit year.";
     if (!/^\d+(\.\d{1,2})?$/.test(editor.price.trim()) || Number(editor.price) <= 0) found.price = "Enter a price above zero, like 24.99.";
     if (!editor.category) found.category = "Choose a category.";
     if (editor.threshold.trim() && !whole(editor.threshold)) found.threshold = "Enter 0 or a whole number.";
     setErrors(found);
     setDetailsMessage(null);
-    const firstInvalid = ["title", "authors", "publisher", "year", "price", "category", "threshold"].find((name) => found[name]);
-    if (firstInvalid) return document.getElementById(firstInvalid === "authors" ? "edit-authors-0" : "edit-" + firstInvalid)?.focus();
+    const firstInvalid = ["title", "year", "price", "category", "threshold"].find((name) => found[name]);
+    if (firstInvalid) return document.getElementById("edit-" + firstInvalid)?.focus();
 
     const changes = {};
     if (editor.title.trim() !== selected.title) changes.title = editor.title.trim();
-    if (!same(authors, selected.authors)) changes.authors = authors;
-    if (editor.publisher.trim() !== selected.publisher) changes.publisher = editor.publisher.trim();
     if (editor.year.trim() && Number(editor.year) !== selected.year) changes.publication_year = Number(editor.year);
     if (Number(editor.price) !== selected.price) changes.unit_price = Number(editor.price);
     if (editor.category !== selected.category) changes.category = editor.category;
@@ -145,7 +139,7 @@ function ModifyBookView() {
     try {
       await updateBook(selected, changes);
       await refresh(selected, {
-        title: editor.title.trim(), authors, publisher: editor.publisher.trim(), price: Number(editor.price), category: editor.category,
+        title: editor.title.trim(), price: Number(editor.price), category: editor.category,
         ...(changes.publication_year ? { year: changes.publication_year } : {}), ...(changes.threshold != null ? { threshold: changes.threshold } : {}),
       });
       setDetailsMessage({ kind: "ok", text: "Book details saved." });
@@ -170,7 +164,7 @@ function ModifyBookView() {
     setReplenish(null);
     try {
       const pendingBefore = target < (before ?? Infinity) ? await safePending() : null;
-      await updateBook(selected, { quantity_available: target });
+      await updateBook(selected, { quantity: target });
       const next = await refresh(selected, { quantity: target });
       const after = next.quantity ?? target;
       setMessage({ kind: "ok", text: `${summary} Stock is now ${after}.` });
@@ -313,8 +307,8 @@ function ModifyBookView() {
               {detailsMessage && <p className={detailsMessage.kind === "ok" ? "oldleaf-notice body-6" : "oldleaf-alert body-6"} role={detailsMessage.kind === "ok" ? "status" : "alert"}>{detailsMessage.text}</p>}
               <form className="oldleaf-form oldleaf-form-grid" onSubmit={saveDetails} noValidate>
                 <div className="oldleaf-form-full"><AuthField {...bind("title")} label="Title" autoComplete="off" /></div>
-                <div className="oldleaf-form-full"><AuthorsField id="edit-authors" value={editor.authors} onChange={(authors) => setEditor((current) => ({ ...current, authors }))} error={errors.authors} /></div>
-                <div className="oldleaf-form-full"><AuthField {...bind("publisher")} label="Publisher" autoComplete="off" /></div>
+                <p className="body-6">Authors: {selected.authors.join(", ")}</p>
+                <p className="body-6">Publisher: {selected.publisher}</p>
                 <AuthField {...bind("category")} label="Category" options={categoryOptions} />
                 <AuthField {...bind("price")} label="Selling price" inputMode="decimal" autoComplete="off" />
                 <AuthField {...bind("year")} label="Publication year" inputMode="numeric" maxLength={4} autoComplete="off" hint={selected.year == null ? "Leave blank to keep the current year." : undefined} />

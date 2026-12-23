@@ -12,7 +12,7 @@ import "./Auth.css";
 import "./Orders.css";
 import "./Admin.css";
 
-const EMPTY = { isbn: "", title: "", publisher: "", pubAddress: "", pubPhone: "", year: "", price: "", category: "", stock: "0", threshold: "" };
+const EMPTY = { isbn: "", title: "", publisher: "", year: "", price: "", category: "", stock: "0", threshold: "" };
 const SERVER_FIELDS = { publication_year: "year", unit_price: "price", quantity_available: "stock" };
 const ORDER = ["isbn", "title", "authors", "publisher", "year", "category", "price", "stock", "threshold"];
 const whole = (value) => /^\d+$/.test(value.trim());
@@ -73,11 +73,9 @@ function AddBookView() {
       publication_year: Number(values.year),
       unit_price: Number(values.price),
       category: values.category,
-      quantity_available: Number(values.stock),
+      quantity: Number(values.stock),
       threshold: Number(values.threshold),
     };
-    if (values.pubAddress.trim()) payload.publisher_address = values.pubAddress.trim();
-    if (values.pubPhone.trim()) payload.publisher_phone = values.pubPhone.trim();
 
     setSaving(true);
     try {
@@ -137,13 +135,6 @@ function AddBookView() {
               <div className="oldleaf-form-full">
                 <AuthField {...bind("publisher")} label="Publisher" list="oldleaf-publishers" autoComplete="off" hint={publishers.length ? "Pick an existing publisher or type a new one." : undefined} />
                 <datalist id="oldleaf-publishers">{publishers.map((name) => <option key={name} value={name} />)}</datalist>
-                <details className="oldleaf-admin-details">
-                  <summary className="body-6">New publisher? Add contact details</summary>
-                  <div className="oldleaf-form-grid">
-                    <div className="oldleaf-form-full"><AuthField id="book-pubAddress" label="Publisher address" value={values.pubAddress} onChange={(event) => setValues((c) => ({ ...c, pubAddress: event.target.value }))} /></div>
-                    <AuthField id="book-pubPhone" label="Publisher phone" type="tel" value={values.pubPhone} onChange={(event) => setValues((c) => ({ ...c, pubPhone: event.target.value }))} />
-                  </div>
-                </details>
               </div>
               <AuthField {...bind("year")} label="Publication year" inputMode="numeric" maxLength={4} autoComplete="off" />
               <AuthField {...bind("category")} label="Category" options={[{ value: "", label: "Choose a category" }, ...CATEGORIES]} />

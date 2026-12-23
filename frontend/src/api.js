@@ -1,4 +1,4 @@
-const API_BASE_URL = "http://localhost:8000"; //address of the FastAPI server
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000";
 
 export async function api(path, options = {}) { //one function that every screen uses to call the backend
   const token = localStorage.getItem("auth_token"); //reads the login token saved by the Login screen. It is null if nobody is logged in.
@@ -9,7 +9,7 @@ export async function api(path, options = {}) { //one function that every screen
       "Content-Type": "application/json",
       ...(token ? { Authorization: "Bearer " + token } : {}),
     },
-    body: options.body ? JSON.stringify(options.body) : undefined,
+    body: options.body == null ? undefined : typeof options.body === "string" ? options.body : JSON.stringify(options.body),
   });
   if (!response.ok) {
     const error = new Error(`Request failed: ${response.status}`);

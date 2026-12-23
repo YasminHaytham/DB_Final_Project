@@ -1,13 +1,14 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { IoAdd } from "react-icons/io5";
 import BookshopHero from "../components/BookshopHero.jsx";
 import BookCoverArt from "../components/BookCoverArt.jsx";
 import StoreHeader from "../components/StoreHeader.jsx";
 import { addToCart as addBookToCart, cartErrorMessage } from "../cart.js";
-import { BOOKS, CATEGORIES } from "../data/books.js";
+import { CATEGORIES } from "../data/books.js";
+import { api } from "../api.js";
+import { toBook } from "../toBook.js";
 import "./Search.css";
-import { useAuth } from "../AuthContext.jsx";
 
 function BookStack({ books, activeIndex }) {
   const stackedBooks = books.length > 0
@@ -36,29 +37,50 @@ function BookStack({ books, activeIndex }) {
 
 export default function Search() {
   const navigate = useNavigate();
-  const auth = useAuth();
   const [cartCount, setCartCount] = useState(() => Number(localStorage.getItem("cart_count") || 0));
   const [cartNotice, setCartNotice] = useState("");
   const [query, setQuery] = useState("");
-  const [activeCategory, setActiveCategory] = useState("All books");
   const [activeIndex, setActiveIndex] = useState(0);
   const [books, setBooks] = useState([]);
   const [error, setError] = useState("");
+  const searchId = useRef(0);
 
-  useEffect(() => {
-    api("/books/search")
-      .then((data) => setBooks(data.items.map(toBook)))
-      .catch((err) => setError(err.message));
+  const runSearch = useCallback(async (term = "") => {
+    const requestId = ++searchId.current;
+    setError("");
+    setBooks([]);
+    setActiveIndex(0);
+    try {
+      const value = term.trim();
+      const category = CATEGORIES.find((item) => item.toLowerCase() === value.toLowerCase());
+      const searches = !value
+        ? [{}]
+        : category
+          ? [{ category }]
+          : ["title", "author", "publisher", "isbn"].map((key) => ({ [key]: value }));
+      const results = await Promise.all(searches.map(async (filters) => {
+        const params = new URLSearchParams(filters);
+        const data = await api("/books/search" + (params.size ? "?" + params : ""));
+        return data.items;
+      }));
+      const unique = new Map(results.flat().map((book) => [book.isbn, book]));
+      if (requestId === searchId.current) setBooks([...unique.values()].map(toBook));
+    } catch (err) {
+      if (requestId !== searchId.current) return;
+      setBooks([]);
+      setError(err.detail || err.message);
+    }
   }, []);
+  useEffect(() => { runSearch(); }, [runSearch]);
 
   const goToBook = useCallback((bookId) => navigate("/books/" + bookId, { state: { heroBookFlip: true } }), [navigate]);
-  const filteredBooks = useMemo(() => books.filter((book) => {
-    const matchesCategory = activeCategory === "All books" || book.category === activeCategory;
-    const searchable = [book.isbn, book.title, book.authors.join(" "), book.publisher, book.category].join(" ").toLowerCase();
-    return matchesCategory && searchable.includes(query.trim().toLowerCase());
-  }),[books, activeCategory, query]);
+  const filteredBooks = useMemo(() => books, [books]);
 
-  useEffect(() => setActiveIndex(0), [activeCategory, query]);
+  const submitSearch = (event) => {
+    event.preventDefault();
+    runSearch(query);
+  };
+
   useEffect(() => {
     if (filteredBooks.length < 2) return undefined;
     const timer = window.setInterval(() => {
@@ -89,9 +111,6 @@ export default function Search() {
         <div className="oldleaf-content">
           <BookshopHero
             onSelectBook={goToBook}
-            categories={CATEGORIES}
-            activeCategory={activeCategory}
-            onSelectCategory={setActiveCategory}
           />
         </div>
       </div>
@@ -100,25 +119,17 @@ export default function Search() {
         <section className="oldleaf-catalog" aria-labelledby="oldleaf-catalog-title">
           <div className="oldleaf-catalog-heading">
             <div>
-              <p className="oldleaf-catalog-overline">The Fantancy bookshop</p>
+              <p className="oldleaf-catalog-overline">The Old Leaf bookshop</p>
               <h2 id="oldleaf-catalog-title" className="heading-4">Browse the shelves</h2>
             </div>
           </div>
 
-          <label className="oldleaf-search">
+          <form className="oldleaf-search" onSubmit={submitSearch}>
             <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 4.5 4.5" /></svg>
             <span className="oldleaf-sr-only">Search by ISBN, title, author, category, or publisher</span>
-            <input className="body-3" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search books" />
-          </label>
-
-          <div className="oldleaf-category-row" aria-label="Book categories">
-            <button className={activeCategory === "All books" ? "oldleaf-category button-sm active" : "oldleaf-category button-sm"} type="button" aria-pressed={activeCategory === "All books"} onClick={() => setActiveCategory("All books")}>All books</button>
-            {CATEGORIES.map((category) => (
-              <button className={activeCategory === category ? "oldleaf-category button-sm active" : "oldleaf-category button-sm"} type="button" key={category} aria-pressed={activeCategory === category} onClick={() => setActiveCategory(category)}>
-                {category}
-              </button>
-            ))}
-          </div>
+            <input className="body-3" aria-label="Search books" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by title, ISBN, author, publisher, or category" />
+            <button className="oldleaf-category button-sm" type="submit">Search</button>
+          </form>
           {error && <p className="oldleaf-empty-state body-6">{error}</p>}
           {currentBook ? (
             <div className="oldleaf-featured-layout">
@@ -156,6 +167,6 @@ export default function Search() {
 
 // The home screen loads all books from GET /books/search.
 //  The customer or admin can type in the search box to search
-//  by ISBN, title, author, publisher or category, or press a category button.
+//  by ISBN, title, author, publisher or category in one field.
 //  The matching book is shown with its category, authors, price, ISBN, publisher, 
 // publication year and availability (in stock or out of stock).
