@@ -40,6 +40,7 @@ export default function Search() {
   const [cartCount, setCartCount] = useState(() => Number(localStorage.getItem("cart_count") || 0));
   const [cartNotice, setCartNotice] = useState("");
   const [query, setQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All books");
   const [activeIndex, setActiveIndex] = useState(0);
   const [books, setBooks] = useState([]);
   const [error, setError] = useState("");
@@ -47,8 +48,8 @@ export default function Search() {
 
   const runSearch = useCallback(async (term = "") => {
     const requestId = ++searchId.current;
-    setError("");
     setBooks([]);
+    setError("");
     setActiveIndex(0);
     try {
       const value = term.trim();
@@ -78,6 +79,7 @@ export default function Search() {
 
   const submitSearch = (event) => {
     event.preventDefault();
+    setActiveCategory("All books");
     runSearch(query);
   };
 
@@ -130,7 +132,25 @@ export default function Search() {
             <input className="body-3" aria-label="Search books" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search by title, ISBN, author, publisher, or category" />
             <button className="oldleaf-category button-sm" type="submit">Search</button>
           </form>
-          {error && <p className="oldleaf-empty-state body-6">{error}</p>}
+          <div className="oldleaf-category-row" aria-label="Book categories">
+            {["All books", ...CATEGORIES].map((category) => (
+              <button
+                className={activeCategory === category ? "oldleaf-category button-sm active" : "oldleaf-category button-sm"}
+                type="button"
+                key={category}
+                aria-pressed={activeCategory === category}
+                onClick={() => {
+                  setActiveCategory(category);
+                  const term = category === "All books" ? "" : category;
+                  setQuery(term);
+                  runSearch(term);
+                }}
+              >
+                {category}
+              </button>
+            ))}
+          </div>
+          {error && <p className="oldleaf-empty-state body-6" role="alert">{error}</p>}
           {currentBook ? (
             <div className="oldleaf-featured-layout">
               <article className="oldleaf-featured-copy" aria-live="polite" aria-atomic="true">
@@ -156,9 +176,9 @@ export default function Search() {
               </article>
               <BookStack books={filteredBooks} activeIndex={activeIndex} />
             </div>
-          ) : (
+          ) : !error ? (
             <p className="oldleaf-empty-state body-6">No books match this search. Try another title or category.</p>
-          )}
+          ) : null}
         </section>
       </div>
     </main>
@@ -166,7 +186,7 @@ export default function Search() {
 }
 
 // The home screen loads all books from GET /books/search.
-//  The customer or admin can type in the search box to search
+//  Customers and signed-out visitors can type in the search box to search
 //  by ISBN, title, author, publisher or category in one field.
 //  The matching book is shown with its category, authors, price, ISBN, publisher, 
 // publication year and availability (in stock or out of stock).

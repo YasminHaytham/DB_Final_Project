@@ -47,3 +47,9 @@ def require_admin (user = Depends(current_user)):
     if user["role"] != "Admin":
         raise HTTPException(status_code=403, detail="Admins Only")
     return user
+
+
+def require_customer(user=Depends(current_user)):
+    if user["role"] != "Customer":
+        raise HTTPException(status_code=403, detail="Customer account required")
+    return user

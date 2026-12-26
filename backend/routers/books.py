@@ -23,6 +23,7 @@ def search_books(
             b.publication_year,
             b.price AS unit_price,
             b.quantity AS quantity_available,
+            b.threshold AS threshold,
             p.name AS publisher,
             a.name AS author_name
         FROM book b
@@ -74,6 +75,7 @@ def search_books(
                 "publication_year": row["publication_year"],
                 "unit_price": row["unit_price"],
                 "quantity_available": row["quantity_available"],
+                "threshold": row["threshold"],
                 "publisher": row["publisher"],
                 "authors": [],
                 "available": row["quantity_available"] > 0,
@@ -81,5 +83,5 @@ def search_books(
         if row["author_name"]:
             books[book_isbn]["authors"].append(row["author_name"])
 
-        items = list(books.values())
+    items = list(books.values())
     return {"items": items, "count": len(items)}

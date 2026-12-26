@@ -19,6 +19,7 @@ CREATE Procedure checkout(IN checkout_user_id INT,IN checkout_card_number VARCHA
     DECLARE EXIT HANDLER FOR SQLEXCEPTION
         BEGIN
             ROLLBACK; -- undos what it did.
+            DROP TEMPORARY TABLE IF EXISTS checkout_cart_items;
             RESIGNAL; -- rethrows the error.
     END;
 
@@ -30,6 +31,20 @@ CREATE Procedure checkout(IN checkout_user_id INT,IN checkout_card_number VARCHA
     IF checkout_card_expiry_date is NULL or checkout_card_expiry_date< CURDATE() THEN
         SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'This card has already expired.';
     END IF;
+
+    -- Stage cart lines before inserting book_order rows. The book_order trigger
+    -- may update Book, so the INSERT must not also select from Book.
+    DROP TEMPORARY TABLE IF EXISTS checkout_cart_items;
+    CREATE TEMPORARY TABLE checkout_cart_items (
+        ISBN VARCHAR(17) NOT NULL,
+        quantity INT NOT NULL,
+        unit_price DECIMAL(8,2) NOT NULL
+    );
+    INSERT INTO checkout_cart_items (ISBN, quantity, unit_price)
+    SELECT c.ISBN, c.quantity, b.price
+    FROM cart c
+    JOIN book b ON b.ISBN = c.ISBN
+    WHERE c.user_id = checkout_user_id;
 
     -- We open a temporary workspace so that if any errors occur we can rollback.
     START TRANSACTION;
@@ -50,20 +65,27 @@ CREATE Procedure checkout(IN checkout_user_id INT,IN checkout_card_number VARCHA
 
         -- Create book orders
        INSERT INTO book_order (order_id, ISBN, quantity, unit_price)
-       SELECT customer_order_id, c.ISBN, c.quantity, b.price
-       FROM cart c
-       JOIN book b ON c.ISBN = b.ISBN
-       WHERE c.user_id = checkout_user_id;
+       SELECT customer_order_id, ISBN, quantity, unit_price
+       FROM checkout_cart_items;
 
-        -- Deduct Stock
-        UPDATE book b JOIN cart c on b.ISBN=c.ISBN SET  b.quantity=b.quantity-c.quantity
-        where c.user_id=checkout_user_id;
+        -- Older database setups may not have the book_order stock trigger.
+        -- In that case, deduct stock here; otherwise the trigger already did it.
+        IF NOT EXISTS (
+            SELECT 1 FROM information_schema.TRIGGERS
+            WHERE TRIGGER_SCHEMA = DATABASE()
+              AND TRIGGER_NAME = 'decrease_stock'
+        ) THEN
+            UPDATE book b
+            JOIN checkout_cart_items c ON b.ISBN = c.ISBN
+            SET b.quantity = b.quantity - c.quantity;
+        END IF;
 
         -- Empty the cart
         DELETE FROM cart WHERE cart.user_id=checkout_user_id;
 
         -- This permanently changes the database
         COMMIT;
+        DROP TEMPORARY TABLE IF EXISTS checkout_cart_items;
     END//
 DELIMITER ;
 

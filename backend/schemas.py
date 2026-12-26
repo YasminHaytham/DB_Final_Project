@@ -115,6 +115,7 @@ class BookResponse(APIModel):
     publication_year: int = Field(gt=0, le=32767)
     unit_price: BookPrice
     quantity_available: int = Field(ge=0)
+    threshold: int = Field(ge=0)
     available: bool
 
 
@@ -129,6 +130,8 @@ class BookCreateRequest(APIModel):
     category: BookCategory
     authors: list[str] = Field(min_length=1)
     publisher: str = Field(min_length=1, max_length=100)
+    publisher_address: str | None = Field(default=None, max_length=255)
+    publisher_phones: list[str] = Field(default_factory=list)
     publication_year: int = Field(gt=0, le=32767)
     unit_price: BookPrice
     quantity: int = Field(ge=0)

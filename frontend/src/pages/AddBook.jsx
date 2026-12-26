@@ -12,9 +12,9 @@ import "./Auth.css";
 import "./Orders.css";
 import "./Admin.css";
 
-const EMPTY = { isbn: "", title: "", publisher: "", year: "", price: "", category: "", stock: "0", threshold: "" };
+const EMPTY = { isbn: "", title: "", publisher: "", publisherAddress: "", publisherPhones: "", year: "", price: "", category: "", stock: "0", threshold: "" };
 const SERVER_FIELDS = { publication_year: "year", unit_price: "price", quantity_available: "stock" };
-const ORDER = ["isbn", "title", "authors", "publisher", "year", "category", "price", "stock", "threshold"];
+const ORDER = ["isbn", "title", "authors", "publisher", "publisherAddress", "publisherPhones", "year", "category", "price", "stock", "threshold"];
 const whole = (value) => /^\d+$/.test(value.trim());
 
 function validate(values, authors) {
@@ -25,6 +25,11 @@ function validate(values, authors) {
   if (!values.title.trim()) errors.title = "Enter the title.";
   if (authors.every((author) => !author.trim())) errors.authors = "Add at least one author.";
   if (!values.publisher.trim()) errors.publisher = "Enter the publisher.";
+    const existingPublisher = publishers.some((name) => name.toLowerCase() === values.publisher.trim().toLowerCase());
+    if (values.publisher.trim() && !existingPublisher) {
+      if (!values.publisherAddress.trim()) errors.publisherAddress = "Enter the new publisher’s address.";
+      if (!values.publisherPhones.split(/[\n,]/).some((phone) => phone.trim())) errors.publisherPhones = "Enter at least one publisher phone number.";
+    }
   const year = Number(values.year);
   if (!values.year.trim()) errors.year = "Enter the publication year.";
   else if (!whole(values.year) || year < 1000 || year > new Date().getFullYear() + 1) errors.year = "Enter a four-digit year.";
@@ -59,7 +64,7 @@ function AddBookView() {
 
   const submit = async (event) => {
     event.preventDefault();
-    const found = validate(values, authors);
+    const found = validate(values, authors, publishers);
     setErrors(found);
     setFormError("");
     const firstInvalid = ORDER.find((name) => found[name]);
@@ -70,6 +75,8 @@ function AddBookView() {
       title: values.title.trim(),
       authors: [...new Set(authors.map((author) => author.trim()).filter(Boolean))],
       publisher: values.publisher.trim(),
+      publisher_address: values.publisherAddress.trim() || null,
+      publisher_phones: values.publisherPhones.split(/[\n,]/).map((phone) => phone.trim()).filter(Boolean),
       publication_year: Number(values.year),
       unit_price: Number(values.price),
       category: values.category,
@@ -133,9 +140,11 @@ function AddBookView() {
               <div className="oldleaf-form-full"><AuthField {...bind("title")} label="Title" autoComplete="off" /></div>
               <div className="oldleaf-form-full"><AuthorsField id="book-authors" value={authors} onChange={setAuthors} error={errors.authors} /></div>
               <div className="oldleaf-form-full">
-                <AuthField {...bind("publisher")} label="Publisher" list="oldleaf-publishers" autoComplete="off" hint={publishers.length ? "Pick an existing publisher or type a new one." : undefined} />
+                <AuthField {...bind("publisher")} label="Publisher" list="oldleaf-publishers" autoComplete="off" hint={publishers.length ? "Pick an existing publisher or type a new one. New publishers need contact details below." : "New publishers need contact details below."} />
                 <datalist id="oldleaf-publishers">{publishers.map((name) => <option key={name} value={name} />)}</datalist>
               </div>
+              <div className="oldleaf-form-full"><AuthField {...bind("publisherAddress")} label="New publisher address" autoComplete="street-address" hint="Required only when adding a new publisher." /></div>
+              <div className="oldleaf-form-full"><AuthField {...bind("publisherPhones")} label="New publisher phone number(s)" autoComplete="tel" hint="Separate multiple numbers with commas. Required only when adding a new publisher." /></div>
               <AuthField {...bind("year")} label="Publication year" inputMode="numeric" maxLength={4} autoComplete="off" />
               <AuthField {...bind("category")} label="Category" options={[{ value: "", label: "Choose a category" }, ...CATEGORIES]} />
               <AuthField {...bind("price")} label="Selling price" inputMode="decimal" autoComplete="off" />

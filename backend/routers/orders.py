@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 
 from db import get_db
 from schemas import OrderHistoryResponse, CheckoutRequest, CheckoutResponse
-from security import current_user
+from security import current_user, require_customer
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 checkout_router = APIRouter(tags=["orders"])
@@ -55,7 +55,7 @@ def fetch_order_history(user=Depends(current_user)):
 
 
 @checkout_router.post("/checkout", response_model=CheckoutResponse, status_code=201)
-def checkout (body: CheckoutRequest, user=Depends(current_user)):
+def checkout (body: CheckoutRequest, user=Depends(require_customer)):
     last_day = calendar.monthrange(body.expiry_year, body.expiry_month)[1]
     expiry= date(body.expiry_year, body.expiry_month, last_day)
     with closing(get_db()) as conn, conn.cursor() as cur:

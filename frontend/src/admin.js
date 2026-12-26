@@ -71,7 +71,8 @@ export async function searchBooks(filters) {
 }
 
 export async function listPublishers() {
-  return [];
+  const data = await api("/admin/publishers");
+  return rowsOf(data).map((row) => typeof row === "string" ? row : first(row.name, row.publisher, "")).filter(Boolean);
 }
 
 export function addBook(fields) {

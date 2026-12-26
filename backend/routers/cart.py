@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Response
 
 from db import get_db
 from schemas import CartItemRequest, CartResponse
-from security import current_user
+from security import require_customer
 
 router = APIRouter(prefix="/cart", tags=["cart"])
 
@@ -32,7 +32,7 @@ def load_cart(cursor, user_id):
 
 
 @router.get("", response_model=CartResponse)
-def view_cart(user=Depends(current_user)):
+def view_cart(user=Depends(require_customer)):
     with closing(get_db()) as connection:
         with connection.cursor() as cursor:
             cart = load_cart(cursor, user["user_id"])
@@ -40,7 +40,7 @@ def view_cart(user=Depends(current_user)):
 
 
 @router.post("/items", response_model=CartResponse)
-def add_to_cart(body: CartItemRequest, user=Depends(current_user)):
+def add_to_cart(body: CartItemRequest, user=Depends(require_customer)):
     with closing(get_db()) as connection:
         with connection.cursor() as cursor:
             cursor.execute("SELECT quantity FROM book WHERE ISBN = %s", (body.isbn,))
@@ -69,7 +69,7 @@ def add_to_cart(body: CartItemRequest, user=Depends(current_user)):
 
 
 @router.delete("/items/{isbn}", status_code=204)
-def remove_from_cart(isbn: str, user=Depends(current_user)):
+def remove_from_cart(isbn: str, user=Depends(require_customer)):
     with closing(get_db()) as connection:
         with connection.cursor() as cursor:
             cursor.execute("DELETE FROM cart WHERE user_id = %s AND ISBN = %s",

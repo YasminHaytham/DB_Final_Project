@@ -84,7 +84,6 @@ export default function StoreHeader({ cartCount = 0 }) {
                   {displayName(user) && <span className="body-6">{displayName(user)}</span>}
                   <small className="caption-5">{isAdmin ? "Administrator" : "Customer"}</small>
                 </div>
-                {menuLink("/search", "Search books")}
                 {isAdmin ? (
                   <>
                     {menuLink("/admin/books/add", "Add a book")}
@@ -94,6 +93,7 @@ export default function StoreHeader({ cartCount = 0 }) {
                   </>
                 ) : (
                   <>
+                    {menuLink("/search", "Search books")}
                     {menuLink("/cart", "Cart")}
                     {menuLink("/orders", "Past orders")}
                     {menuLink("/profile", "Profile")}

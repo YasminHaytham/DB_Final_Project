@@ -7,6 +7,15 @@ from schemas import BookCreateRequest, BookResponse, BookUpdateRequest, Publishe
 from security import require_admin
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+
+
+@router.get("/publishers")
+def list_publishers(admin=Depends(require_admin)):
+    with closing(get_db()) as conn, conn.cursor() as cur:
+        cur.execute("SELECT `name` FROM publisher ORDER BY `name`")
+        return {"items": [row["name"] for row in cur.fetchall()]}
+
+
 @router.post("/books", response_model=BookResponse, status_code=201)
 def add_book(body: BookCreateRequest, admin=Depends(require_admin)):
     with closing(get_db()) as conn, conn.cursor() as cur:
@@ -17,8 +26,14 @@ def add_book(body: BookCreateRequest, admin=Depends(require_admin)):
             if row:
                 publisher_id = row["publisher_id"]
             else:
-                cur.execute("INSERT INTO publisher (`name`) VALUES (%s)", (body.publisher,))
+                phones = list(dict.fromkeys(phone.strip() for phone in body.publisher_phones if phone.strip()))
+                if not body.publisher_address or not phones:
+                    raise HTTPException(422, "A new publisher needs an address and at least one phone number")
+                cur.execute("INSERT INTO publisher (`name`, address) VALUES (%s, %s)",
+                            (body.publisher, body.publisher_address.strip()))
                 publisher_id = cur.lastrowid
+                cur.executemany("INSERT INTO publisher_phone (publisher_id, phone_number) VALUES (%s, %s)",
+                                [(publisher_id, phone) for phone in phones])
 
             cur.execute(
                 "INSERT INTO book (ISBN, title, category, price, quantity, "
@@ -47,13 +62,14 @@ def add_book(body: BookCreateRequest, admin=Depends(require_admin)):
     return {"isbn": body.isbn, "title": body.title, "category": body.category,
             "authors": body.authors, "publisher": body.publisher,
             "publication_year": body.publication_year, "unit_price": body.unit_price,
-            "quantity_available": body.quantity, "available": body.quantity > 0}
+            "quantity_available": body.quantity, "threshold": body.threshold,
+            "available": body.quantity > 0}
 
 
 def load_book(cur, isbn):
     cur.execute(
         "SELECT b.ISBN AS isbn, b.title, b.category, b.price AS unit_price, "
-        "b.quantity AS quantity_available, b.publication_year, p.`name` AS publisher "
+        "b.quantity AS quantity_available, b.threshold, b.publication_year, p.`name` AS publisher "
         "FROM book b JOIN publisher p ON p.publisher_id = b.publisher_id "
         "WHERE b.ISBN = %s", (isbn,))
     book = cur.fetchone()
