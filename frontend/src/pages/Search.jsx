@@ -22,6 +22,7 @@ function BookStack({ books, activeIndex }) {
           className="oldleaf-stack-book"
           key={book.id}
           to={"/books/" + book.id}
+          state={{ heroBookFlip: true }}
           aria-label={"View details for " + book.title}
           style={{
             zIndex: stackedBooks.length - depth,
