@@ -53,6 +53,8 @@ Response `201 Created`:
 
 Errors: `409 Conflict` if the username or email is already registered; `422 Unprocessable Entity` if input is invalid.
 
+The public signup endpoint always creates a `Customer`; it does not accept a role field.
+
 ### `POST /auth/login`
 
 Authenticate a user (customer or admin).
@@ -339,6 +341,12 @@ A customer can only see their own orders.
 ## Admin
 
 All endpoints in this section require an `Admin` token.
+
+### `POST /admin/users`
+
+Create a customer or administrator account. The request uses the signup profile fields and includes `role` with either `Customer` or `Admin`. Passwords are stored as hashes.
+
+Errors: `409 Conflict` if the username or email is already registered; `403 Forbidden` for a non-admin; `422 Unprocessable Entity` if input is invalid.
 
 ### `POST /admin/books`
 

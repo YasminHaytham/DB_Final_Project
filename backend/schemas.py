@@ -51,6 +51,21 @@ class SignupRequest(APIModel):
     password: str = Field(min_length=8, max_length=128)
 
 
+class AdminUserCreateRequest(SignupRequest):
+    phone: str | None = Field(default=None, min_length=1, max_length=20)
+    shipping_address: str | None = Field(default=None, min_length=1, max_length=255)
+    role: UserRole
+
+    @model_validator(mode="after")
+    def require_customer_contact_details(self):
+        if self.role == UserRole.CUSTOMER:
+            if not self.phone:
+                raise ValueError("Phone number is required for customer accounts")
+            if not self.shipping_address:
+                raise ValueError("Shipping address is required for customer accounts")
+        return self
+
+
 class LoginRequest(APIModel):
     username: str = Field(min_length=1, max_length=50)
     password: str = Field(min_length=1, max_length=128)

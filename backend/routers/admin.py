@@ -3,10 +3,37 @@ import pymysql
 from fastapi import APIRouter, Depends, HTTPException
 
 from db import get_db
-from schemas import BookCreateRequest, BookResponse, BookUpdateRequest, PublisherOrderListResponse, PublisherOrderCreateRequest, PublisherOrderResponse
-from security import require_admin
+from schemas import AdminUserCreateRequest, ProfileResponse, BookCreateRequest, BookResponse, BookUpdateRequest, PublisherOrderListResponse, PublisherOrderCreateRequest, PublisherOrderResponse
+from security import hash_password, require_admin
 
 router = APIRouter(prefix="/admin", tags=["admin"])
+
+
+@router.post("/users", response_model=ProfileResponse, status_code=201)
+def create_user(body: AdminUserCreateRequest, admin=Depends(require_admin)):
+    with closing(get_db()) as conn, conn.cursor() as cur:
+        try:
+            cur.execute(
+                "INSERT INTO `user` (username, password_hashed, email, first_name, "
+                "last_name, phone, shipping_address, `role`) "
+                "VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+                (body.username, hash_password(body.password), body.email, body.first_name,
+                 body.last_name, body.phone, body.shipping_address, body.role.value),
+            )
+            user_id = cur.lastrowid
+            conn.commit()
+        except pymysql.err.IntegrityError as e:
+            conn.rollback()
+            if e.args[0] == 1062:
+                if "username" in str(e.args[1]).lower():
+                    raise HTTPException(409, "Username already exists")
+                raise HTTPException(409, "Email already exists")
+            raise HTTPException(400, "Invalid user data")
+        cur.execute(
+            "SELECT user_id AS id, username, email, first_name, last_name, phone, "
+            "shipping_address, `role` FROM `user` WHERE user_id = %s", (user_id,)
+        )
+        return cur.fetchone()
 
 
 @router.get("/publishers")

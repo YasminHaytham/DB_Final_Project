@@ -11,6 +11,7 @@ import Cart from "./pages/Cart.jsx";
 import Checkout from "./pages/Checkout.jsx";
 import Reports from "./pages/Reports.jsx";
 import BookDetails from "./pages/BookDetails.jsx";
+import AdminUsers from "./pages/AdminUsers.jsx";
 import RequireSession from "./components/RequireSession.jsx";
 import { getSession } from "./auth.js";
 
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="/admin/books/add" element={<AddBook />} />
         <Route path="/admin/books/modify" element={<ModifyBook />} />
         <Route path="/admin/orders" element={<PendingOrders />} />
+        <Route path="/admin/users" element={<AdminUsers />} />
         <Route path="/reports" element={<Reports />} />
       </Routes>
     </BrowserRouter>

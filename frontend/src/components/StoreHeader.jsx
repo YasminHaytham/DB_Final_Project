@@ -88,6 +88,7 @@ export default function StoreHeader({ cartCount = 0 }) {
                   <>
                     {menuLink("/admin/books/add", "Add a book")}
                     {menuLink("/admin/books/modify", "Modify books")}
+                    {menuLink("/admin/users", "Add a user")}
                     {menuLink("/admin/orders", "Pending orders")}
                     {menuLink("/reports", "Reports")}
                   </>

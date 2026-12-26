@@ -44,13 +44,15 @@ export default function Search() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [books, setBooks] = useState([]);
   const [error, setError] = useState("");
+  const [searching, setSearching] = useState(false);
   const searchId = useRef(0);
 
   const runSearch = useCallback(async (term = "") => {
     const requestId = ++searchId.current;
-    setBooks([]);
     setError("");
+    setCartNotice("");
     setActiveIndex(0);
+    setSearching(true);
     try {
       const value = term.trim();
       const category = CATEGORIES.find((item) => item.toLowerCase() === value.toLowerCase());
@@ -70,11 +72,18 @@ export default function Search() {
       if (requestId !== searchId.current) return;
       setBooks([]);
       setError(err.detail || err.message);
+    } finally {
+      if (requestId === searchId.current) setSearching(false);
     }
   }, []);
   useEffect(() => { runSearch(); }, [runSearch]);
 
-  const goToBook = useCallback((bookId) => navigate("/books/" + bookId, { state: { heroBookFlip: true } }), [navigate]);
+  const goToBook = useCallback((heroBookId) => {
+    if (!books.length) return;
+    const heroIndex = Math.max(0, Number.parseInt(heroBookId, 10) - 1 || 0);
+    const selected = books[heroIndex % books.length];
+    navigate("/books/" + encodeURIComponent(selected.isbn), { state: { heroBookFlip: true } });
+  }, [books, navigate]);
   const filteredBooks = useMemo(() => books, [books]);
 
   const submitSearch = (event) => {
@@ -101,6 +110,9 @@ export default function Search() {
   };
 
   const currentBook = filteredBooks.length > 0 ? filteredBooks[activeIndex % filteredBooks.length] : null;
+  useEffect(() => {
+    setCartNotice("");
+  }, [currentBook?.isbn]);
   const moveBook = (step) => {
     if (filteredBooks.length < 2) return;
     setActiveIndex((index) => (index + step + filteredBooks.length) % filteredBooks.length);
@@ -118,7 +130,7 @@ export default function Search() {
       </div>
 
       <div className="oldleaf-content">
-        <section className="oldleaf-catalog" aria-labelledby="oldleaf-catalog-title">
+          <section className="oldleaf-catalog" aria-labelledby="oldleaf-catalog-title" aria-busy={searching}>
           <div className="oldleaf-catalog-heading">
             <div>
               <p className="oldleaf-catalog-overline">The Old Leaf bookshop</p>

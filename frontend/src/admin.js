@@ -19,6 +19,10 @@ export { CATEGORIES };
 const ADD_BOOK_PATHS = ["/admin/books"];
 const bookPaths = (id) => [`/admin/books/${id}`];
 
+export function createAdminUser(fields) {
+  return api("/admin/users", { method: "POST", body: fields });
+}
+
 const num = (value) => {
   const parsed = Number(value);
   return value == null || value === "" || !Number.isFinite(parsed) ? null : parsed;

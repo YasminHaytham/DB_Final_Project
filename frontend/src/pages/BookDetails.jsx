@@ -18,6 +18,9 @@ export default function BookDetails() {
   const [loading, setLoading] = useState(true);
   useEffect(() => {
     let active = true;
+    setLoading(true);
+    setCartError("");
+    setAdded(false);
     api("/books/search?" + new URLSearchParams({ isbn: bookId }))
       .then((data) => { if (active) setBook(data.items[0] ? toBook(data.items[0]) : null); })
       .catch(() => { if (active) setBook(null); })
@@ -32,9 +35,8 @@ export default function BookDetails() {
 
   useEffect(() => {
     if (!turning) return undefined;
-    // The last sheet starts 920ms in and runs 1560ms (see BookDetails.css), so the overlay stays up until ~2.5s.
     const quick = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(() => setTurning(false), quick ? 50 : 2600);
+    const timer = window.setTimeout(() => setTurning(false), quick ? 50 : 920);
     return () => window.clearTimeout(timer);
   }, [turning]);
 
@@ -52,8 +54,10 @@ export default function BookDetails() {
     <main className="oldleaf-page">
       <StoreHeader cartCount={cartCount} />
       {turning && book && (
-        <div className="oldleaf-page-turn" aria-hidden="true">
-          {Array.from({ length: 5 }, (_, index) => <span className="oldleaf-flip-sheet" key={index} />)}
+        <div className="oldleaf-book-opening" aria-hidden="true">
+          <div className="oldleaf-opening-cover"><BookCoverArt book={book} /></div>
+          <p>Opening your book</p>
+          <h2>{book.title}</h2>
         </div>
       )}
       <div className="oldleaf-content oldleaf-details-content">
